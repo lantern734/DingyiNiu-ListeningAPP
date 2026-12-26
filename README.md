@@ -55,7 +55,7 @@ Keyboard shortcuts work while the app is in the foreground.
 | Previous track | ← | Next track | → |
 | Pause / Resume | Space | | |
 
-WAV editing shortcuts are unavailable during a challenge.
+WAV editing shortcuts are unavailable during **Challenge Mode**.
 
 ## For Language Learning
 
