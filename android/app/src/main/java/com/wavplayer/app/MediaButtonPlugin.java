@@ -1,17 +1,21 @@
 package com.wavplayer.app;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.os.Build;
+import android.os.SystemClock;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import android.support.v4.media.MediaMetadataCompat;
 import android.support.v4.media.session.MediaSessionCompat;
+import android.support.v4.media.session.MediaControllerCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.util.Log;
 
@@ -30,16 +34,39 @@ public class MediaButtonPlugin extends Plugin {
     private AudioFocusRequest focusRequest;
     private boolean hasAudioFocus = false;
     private boolean isFgRunning = false;
+    private String notificationTitle = "", notificationAlbum = "";
+    private final BroadcastReceiver notificationControls = new BroadcastReceiver() {
+        private static final long TAP_GAP_MS = 300;
+        private long lastTapMs = -TAP_GAP_MS;
+
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String action = intent.getAction();
+            boolean previous = MediaPlaybackService.PREVIOUS.equals(action);
+            if (!previous && !MediaPlaybackService.NEXT.equals(action)) return;
+
+            // Both notification buttons share one burst. Send the first tap immediately.
+            long now = SystemClock.elapsedRealtime();
+            long gap = now - lastTapMs;
+            lastTapMs = now;
+            if (gap < TAP_GAP_MS) return;
+            sendEvent(previous ? "previoustrack" : "nexttrack", true);
+        }
+    };
 
     private void startFg(String title, String album) {
+        // Playback position updates do not change the notification.
+        if (isFgRunning && notificationTitle.equals(title) && notificationAlbum.equals(album)) return;
         try {
             Intent i = new Intent(getContext(), MediaPlaybackService.class);
             i.putExtra(MediaPlaybackService.EXTRA_TITLE, title);
             i.putExtra(MediaPlaybackService.EXTRA_ALBUM, album);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) getContext().startForegroundService(i);
             else getContext().startService(i);
+            notificationTitle = title;
+            notificationAlbum = album;
             isFgRunning = true;
-        } catch (Exception ignored) {}
+        } catch (Exception e) { Log.w(TAG, "Cannot update playback notification", e); }
     }
 
     private void stopFg() {
@@ -51,7 +78,20 @@ public class MediaButtonPlugin extends Plugin {
     @Override
     public void load() {
         audioManager = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        IntentFilter filter = new IntentFilter(MediaPlaybackService.PREVIOUS);
+        filter.addAction(MediaPlaybackService.NEXT);
+        ContextCompat.registerReceiver(getContext(), notificationControls, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
         setupMediaSession();
+        // Foreground Activity and background playback use the same session.
+        getActivity().runOnUiThread(() ->
+            MediaControllerCompat.setMediaController(getActivity(), mediaSession.getController()));
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        getContext().unregisterReceiver(notificationControls);
+        releasePlayback();
+        super.handleOnDestroy();
     }
 
     private void setupMediaSession() {
@@ -112,8 +152,13 @@ public class MediaButtonPlugin extends Plugin {
     }
 
     private void sendEvent(String action) {
+        sendEvent(action, false);
+    }
+
+    private void sendEvent(String action, boolean fromNotification) {
         JSObject data = new JSObject();
         data.put("action", action);
+        if (fromNotification) data.put("fromNotification", true);
         notifyListeners("mediaButton", data);
     }
 
@@ -129,7 +174,7 @@ public class MediaButtonPlugin extends Plugin {
         requestAudioFocus();
         mediaSession.setActive(true);
         updatePlaybackState(true);
-        startFg(call.getString("title", ""), call.getString("album", ""));
+        startFg(call.getString("title", notificationTitle), call.getString("album", notificationAlbum));
         Log.d(TAG, "MediaSession activated");
         call.resolve();
     }
@@ -188,6 +233,11 @@ public class MediaButtonPlugin extends Plugin {
 
     @PluginMethod
     public void destroy(PluginCall call) {
+        releasePlayback();
+        call.resolve();
+    }
+
+    private void releasePlayback() {
         stopFg();
         abandonAudioFocus();
         if (mediaSession != null) {
@@ -195,7 +245,6 @@ public class MediaButtonPlugin extends Plugin {
             mediaSession.release();
             mediaSession = null;
         }
-        call.resolve();
     }
 
     private void updatePlaybackState(boolean isPlaying) {

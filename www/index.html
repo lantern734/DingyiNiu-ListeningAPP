@@ -33,7 +33,7 @@
   --shadow: 0 4px 20px rgba(0,0,0,0.4);
   --font: 'Noto Sans', sans-serif;
   --mono: 'JetBrains Mono', monospace;
-  --sidebar-w: 280px;
+  --sidebar-w: 256px;
 }
 html, body { height: 100%; overflow: hidden; }
 body {
@@ -65,9 +65,9 @@ body {
 }
 .btn-add-folder:hover { background: var(--accent-glow2); border-style: solid; }
 .btn-add-folder:active { transform: scale(0.97); }
-.folder-list { flex: 1; overflow-y: auto; padding: 8px; }
+.folder-list { flex: 1; overflow-y: auto; padding: 8px 4px 8px 8px; }
 .folder-item {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  display: flex; align-items: center; padding: 10px 4px 10px 9px;
   border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s; margin-bottom: 2px; position: relative;
 }
 .folder-item:hover { background: var(--bg-hover); }
@@ -77,20 +77,22 @@ body {
   width: 3px; background: var(--accent); border-radius: 2px;
 }
 .folder-icon { font-size: 18px; flex-shrink: 0; }
-.folder-name { flex: 1; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.folder-count { font-size: 11px; color: var(--text-dim); font-family: var(--mono); background: var(--bg-deep); padding: 2px 6px; border-radius: 8px; }
+.folder-name { flex: 1; margin-left: 6px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folder-count { margin-left: 6px; font-size: 11px; color: var(--text-dim); font-family: var(--mono); background: var(--bg-deep); padding: 2px 6px; border-radius: 8px; }
+.folder-refresh { margin-left: 3px; }
 .folder-remove {
+  margin-left: 8px;
   opacity: 0; background: none; border: none; color: var(--text-dim);
   cursor: pointer; font-size: 16px; padding: 2px; transition: all 0.15s;
 }
 .folder-item:hover .folder-remove { opacity: 1; }
 .folder-remove:hover { color: var(--danger); }
 
-.fav-section { padding: 12px 16px; border-top: 1px solid var(--border); }
+.fav-section { padding: 12px 8px; border-top: 1px solid var(--border); }
 .fav-section h3 { font-size: 12px; font-weight: 500; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
 .fav-folder-list { display: flex; flex-direction: column; gap: 6px; }
 .fav-folder-item {
-  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  display: flex; align-items: center; gap: 6px; padding: 8px;
   background: var(--bg-deep); border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s;
 }
 .fav-folder-item:hover { background: var(--bg-hover); }
@@ -104,14 +106,13 @@ body {
 .fav-folder-item[data-fav="4"] .fav-badge { background: var(--fav4); }
 .fav-folder-item .fav-name { flex: 1; font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fav-folder-item .fav-name.empty { font-style: italic; color: var(--text-dim); }
-.fav-folder-item .fav-clear { opacity: 0; background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 14px; padding: 2px; }
+.fav-folder-item .fav-clear { opacity: 1; background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 14px; padding: 2px 6px; }
 .fav-folder-item:hover .fav-clear { opacity: 1; }
-.fav-folder-item .fav-clear:hover { color: var(--danger); }
+.fav-folder-item .fav-clear:hover { color: var(--text-primary); }
 
-.fav-buttons { display: flex; align-items: center; gap: 4px; }
-.fav-btn {
+.fav-btn, .edit-btn {
   background: none; border: 1px solid var(--border); color: var(--text-secondary);
-  cursor: pointer; width: 36px; height: 32px; border-radius: var(--radius-sm);
+  cursor: pointer; width: 36px; min-width: 0; height: 32px; border-radius: var(--radius-sm);
   display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600;
   font-family: var(--mono); transition: all 0.15s; position: relative;
 }
@@ -124,7 +125,10 @@ body {
 .fav-btn.fav-4 { border-color: rgba(116, 192, 252, 0.3); color: var(--fav4); }
 .fav-btn.fav-8:hover { background: rgba(116, 192, 252, 0.15); border-color: var(--fav4); }
 .fav-btn.disabled { opacity: 0.3; cursor: not-allowed; }
-.fav-btn .key-hint { position: absolute; top: -6px; right: -4px; font-size: 9px; background: var(--bg-deep); padding: 1px 3px; border-radius: 2px; color: var(--text-dim); }
+.edit-btn { font-family: var(--font); font-weight: normal; line-height: 1; }
+.edit-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.edit-btn:active { transform: scale(.95); }
+#splitBtn, #translationBtn { touch-action: none; -webkit-touch-callout: none; }
 .fav-btn.favorited { background: var(--bg-active); }
 .fav-btn.fav-1.favorited { background: rgba(255, 107, 157, 0.3); border-color: var(--fav1); box-shadow: 0 0 8px rgba(255, 107, 157, 0.3); }
 .fav-btn.fav-2.favorited { background: rgba(255, 169, 77, 0.3); border-color: var(--fav2); box-shadow: 0 0 8px rgba(255, 169, 77, 0.3); }
@@ -154,9 +158,11 @@ body {
 
 .player {
   background: var(--bg-card); border-top: 1px solid var(--border);
+  position: relative;
   padding: 14px 24px 18px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
 }
-.player-info { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
+.player-info { position: relative; display: flex; align-items: center; min-height: 36px; }
+.player-meta { min-width: 0; }
 .player-title { font-size: 14px; font-weight: 500; white-space: nowrap; }
 .player-folder-name { font-size: 12px; color: var(--text-dim); }
 .progress-area { display: flex; align-items: center; gap: 10px; }
@@ -181,7 +187,58 @@ body {
 .ctrl-btn.primary { width: 48px; height: 48px; background: var(--accent); color: var(--bg-deep); font-size: 22px; }
 .ctrl-btn.primary:hover { background: var(--accent-dim); color: var(--bg-deep); }
 .ctrl-btn.active { color: var(--accent); }
-.controls-secondary { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
+.transcript-buttons {
+  position: absolute; right: -9px; top: 50%; transform: translateY(-50%); z-index: 1;
+  display: flex; gap: 4px; background: var(--bg-card);
+}
+.transcript-buttons::before {
+  content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 6px;
+  background: linear-gradient(to right, transparent, var(--bg-card)); pointer-events: none;
+}
+.transcript-buttons::after {
+  content: ''; position: absolute; left: 100%; top: 0; bottom: 0; width: 24px; background: var(--bg-card);
+}
+.transcript-button { width: 36px; height: 36px; font-size: 19px; opacity:0.4; filter:grayscale(1); }
+.transcript-button:hover { background: none; }
+.transcript-button.active { opacity: .76; filter: saturate(50%); }
+.transcript-button.persistent { opacity: 1; filter: none; }
+.transcript-panel {
+  position: absolute; bottom: calc(100% - 9px); left: 60px; right: -2px; z-index: 2;
+  border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: var(--radius-sm);
+  /* Extend the frame 15px down while keeping the top and the text capacity stable. */
+  max-height: calc(22vh + 15px); padding: 10.5px 12px; overflow-y: auto;
+  white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg-deep);
+  color: var(--text-primary); font-size: 14px; line-height: 1.6;
+}
+.transcript-panel[hidden] { display: none; }
+.transcript-part { position: relative; }
+.transcript-status { color: var(--text-secondary); }
+.transcript-part + .transcript-part::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: rgba(180, 185, 220, .12); pointer-events: none;
+}
+#transcriptEditModal, #translationSettingsModal { z-index: 300; }
+#transcriptEditModal.translation { --bg-card: #1e2334; --bg-deep: #101625; --accent: #a7bdd9; --accent-dim: #8ea9c9; --border: #384762; --text-dim: #93a5bf; }
+#transcriptEditModal.translation h3 { color: var(--accent); }
+#transcriptEditName, #translationPreview { overflow-wrap: anywhere; }
+#translationPreview { color: var(--text-secondary); }
+#translationPreview:empty { display: none; }
+#translationSave:disabled { opacity: .5; cursor: default; }
+#translationSettingsModal .modal { width: 350px; max-height: 85vh; overflow-y: auto; }
+#transcriptEditModal .modal { width: 640px; max-height: 85vh; overflow-y: auto; }
+#transcriptEditText { width: 100%; height: 40vh; min-height: 100px; resize: vertical; padding: 10px; background: var(--bg-deep); color: var(--text-primary); border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; line-height: 1.6; }
+#transcriptEditError { color: var(--danger, #ef7777); }
+#transcriptEditModal button:disabled { opacity: .5; cursor: wait; }
+.fav-folder-item:hover .fav-refresh, .fav-folder-item:focus-within .fav-refresh { opacity:1; }
+.fav-refresh { display:none; opacity:1; background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 2px; }
+.controls-secondary {
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: center;
+  gap: 4px; margin-top: 2px;
+}
+/* Six 4px gaps within the groups, plus half a button between groups. */
+.player[data-mode="normal"] .controls-secondary { --unit: min(36px, calc((100% - 24px) / 8.5)); }
+.player[data-mode="normal"] .controls-secondary button { flex: 0 0 var(--unit); }
+#splitBtn { margin-left: calc(var(--unit) / 2 - 4px); }
 .ctrl-btn-sm {
   background: none; border: none; color: var(--text-dim); cursor: pointer;
   padding: 6px 10px; border-radius: var(--radius-sm); font-size: 12px;
@@ -189,8 +246,6 @@ body {
 }
 .ctrl-btn-sm:hover { color: var(--text-primary); background: var(--bg-hover); }
 .ctrl-btn-sm:active { transform: scale(0.95); }
-.ctrl-btn-sm.danger:hover { color: var(--danger); }
-.ctrl-btn-sm .key { font-family: var(--mono); font-size: 10px; background: var(--bg-deep); padding: 1px 4px; border-radius: 3px; color: var(--text-dim); }
 .toast-container { position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
 .toast {
   background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm);
@@ -239,22 +294,42 @@ body {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--bg-hover); border-radius: 3px; }
 .menu-toggle {
-  display: none; position: fixed; top: 10px; left: 10px; z-index: 20;
+  display: none; position: fixed; top: 10px; left: 10px; z-index: 10;
   background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary);
   width: 40px; height: 40px; border-radius: var(--radius-sm); font-size: 20px; cursor: pointer;
   align-items: center; justify-content: center;
 }
 .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9; }
 @media (max-width: 640px) {
-  .sidebar { position: fixed; left: -100%; top: 0; bottom: 0; width: 280px; z-index: 11; transition: left 0.25s ease; }
+  .sidebar { position: fixed; left: -100%; top: 0; bottom: 0; max-width: 100%; z-index: 11; transition: left 0.25s ease; }
   .sidebar.open { left: 0; }
   .sidebar-overlay.show { display: block; }
   .menu-toggle { display: flex; }
+  .practice .track-area-header { padding-left: 44px; }
   .player { padding: 12px 16px 16px; }
 }
 
 /* ═══════════════ Challenge Mode ═══════════════ */
 .btn-challenge{ width:100%; padding:10px; background:var(--accent); border:none; border-radius:var(--radius-sm); color:var(--bg-deep); font-family:var(--font); font-size:14px; font-weight:500; cursor:pointer; transition:all .2s; }
+.library-toolbar { display:grid; grid-template-columns:1.2fr 3fr; gap:6px; }
+.library-toolbar .btn-challenge { min-width:0; border:1px solid transparent; padding:10px 4px; }
+.library-toolbar .btn-libraries { font-size:20px; line-height:1; padding:0; }
+#librariesModal .modal { width: 410px; min-width: 0; max-height: 92vh; overflow-y: auto; }
+#librariesModal .modal-buttons button { min-width: 0; padding-inline: 10px; }
+#librarySyncStatus { font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; }
+#librarySyncStatus:empty { display: none; }
+#librariesModal button:disabled { opacity: .55; cursor: wait; }
+@media (max-width: 380px) {
+  #librariesModal { padding: 10px; }
+  #librariesModal .modal { padding: 14px; max-width: 100%; }
+}
+.library-list { display:flex; flex-direction:column; gap:8px; max-height:50vh; overflow-y:auto; margin:16px 0; }
+.library-item { width:100%; text-align:left; padding:12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-deep); color:var(--text-primary); font:inherit; cursor:pointer; overflow-wrap:anywhere; }
+.library-item.selected { border-color:var(--accent); color:var(--accent); }
+.library-item:hover { background:var(--bg-hover); }
+.library-row { display:grid; grid-template-columns:minmax(0,1fr) repeat(3,32px); gap:4px; }
+.library-row .library-item { min-width:0; }
+.library-act { background:none; border:none; color:var(--text-secondary); cursor:pointer; font-size:14px; padding:2px; }
 .btn-challenge:hover{ background:var(--accent-dim); }
 .btn-challenge:active{ transform:scale(.97); }
 .ch-count-btn{ flex:1; padding:14px 0; background:var(--bg-deep); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-primary); font-family:var(--mono); font-size:18px; cursor:pointer; transition:all .15s; }
@@ -273,20 +348,29 @@ body {
 .ch-track-item.current .ch-track-name{ color:var(--accent); font-weight:500; }
 .ch-track-idx{ font-family:var(--mono); font-size:12px; color:var(--text-dim); width:32px; text-align:right; flex-shrink:0; }
 .ch-track-name{ flex:1; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.ch-player{ background:var(--bg-card); border-top:1px solid var(--border); padding:14px 24px 18px; display:flex; flex-direction:column; gap:10px; flex-shrink:0; }
-.ch-now-title{ font-size:14px; font-weight:500; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:20px; }
-.ch-progress-area{ display:flex; align-items:center; gap:10px; }
-.ch-progress-wrap{ flex:1; height:28px; display:flex; align-items:center; cursor:pointer; }
-.ch-progress-bar{ width:100%; height:4px; background:var(--bg-deep); border-radius:2px; }
-.ch-progress-fill{ height:100%; background:var(--accent); border-radius:2px; width:0%; }
-.ch-controls{ display:flex; align-items:center; justify-content:center; gap:8px; }
-.ch-fav-row{ display:flex; align-items:center; justify-content:center; gap:6px; }
+.player[data-mode="normal"] [data-challenge-only],
+.player[data-mode="challenge"] [data-normal-only],
+.player[data-mode="challenge"] .player-folder-name { display:none; }
+.player[data-mode="challenge"] { padding:14px 24px 18px; }
+.player[data-mode="challenge"] .player-info { justify-content:center; }
+.player[data-mode="challenge"] .player-title { text-align:center; }
+.player[data-mode="challenge"] .controls { gap:8px; }
+.player[data-mode="challenge"] .controls-secondary { gap:6px; margin-top:0; }
 .ch-hint{ font-size:11px; color:var(--text-dim); text-align:center; line-height:1.5; }
 .ch-sum-row{ display:flex; align-items:center; justify-content:space-between; padding:6px 4px; border-bottom:1px solid var(--border); }
 .ch-sum-name{ font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-right:10px; }
 .ch-sum-delta{ font-family:var(--mono); font-size:13px; font-weight:600; flex-shrink:0; }
 .ch-sum-delta.plus{ color:var(--accent); }
 .ch-sum-delta.minus{ color:var(--danger); }
+#challengeScoresModal .modal { width: 320px; min-width: 0; max-height: 90vh; overflow-y: auto; }
+.score-controls { display:grid; grid-template-columns: minmax(0,1fr) 72px; gap:8px; margin-bottom:16px; }
+.score-controls button {
+  border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-primary);
+  background:var(--bg-deep); cursor:pointer; font:13px var(--font);
+}
+.score-controls button:hover { background:var(--bg-hover); }
+.score-controls input { min-width:0; }
+#challengeScoresModal .modal-buttons button { padding:8px 12px; }
 </style>
 </head>
 <body>
@@ -297,28 +381,38 @@ body {
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <div style="padding:12px 16px 0;">
-      <button class="btn-challenge" onclick="openChallengeSetup()">🎯 Challenge Mode</button>
+      <div class="library-toolbar">
+        <button class="btn-challenge btn-libraries" id="btnLibraries" onclick="openLibraries()" aria-label="Switch library">📚</button>
+        <button class="btn-challenge" onclick="openChallengeSetup()">🎯 Challenge Mode</button>
+      </div>
     </div>
     <div class="sidebar-header">
       <button class="btn-add-folder" onclick="addFolder()">+ Add Folder</button>
     </div>
     <div class="folder-list" id="folderList"></div>
     <div class="fav-section">
-      <h3>⭐ Favorites</h3>
       <div class="fav-folder-list" id="favFolderList"></div>
     </div>
     <div style="padding:8px 16px;border-top:1px solid var(--border);">
-      <button class="ctrl-btn-sm" onclick="restorePlayback()" title="Restore playback from before the last crash" style="width:100%;justify-content:center;font-size:11px;color:var(--text-dim);">↻ Restore Last Playback</button>
+      <button class="ctrl-btn-sm" onclick="restorePlayback()" aria-label="Restore playback from before the last crash" style="width:100%;justify-content:center;font-size:11px;color:var(--text-dim);">↻ Restore Last Playback</button>
     </div>
   </aside>
 
   <div class="main-area">
     <div class="track-area" id="trackArea">
-      <div class="empty-state"><div class="icon">🎵</div><p>Click "Add Folder" on the left to start</p><p style="font-size:12px;color:var(--text-dim)">Choose a folder containing WAV files</p></div>
+      <div class="empty-state"><div class="icon"> </div></div>
     </div>
 
-    <div class="player">
-      <div class="player-info"><div><div class="player-title" id="playerTitle">No audio selected</div><div class="player-folder-name" id="playerFolder"></div></div></div>
+    <div id="playerHome" hidden></div>
+    <div class="player" id="sharedPlayer" data-mode="normal">
+      <div class="player-info">
+        <div class="player-meta"><div class="player-title" id="playerTitle">No audio selected</div><div class="player-folder-name" id="playerFolder"></div></div>
+        <div class="transcript-buttons">
+          <button class="ctrl-btn transcript-button" id="translationBtn" onclick="cycleTranscript('translation')" aria-label="Translation: off" aria-description="Hold to set file suffix">🌐</button>
+          <button class="ctrl-btn transcript-button" id="transcriptBtn" onclick="cycleTranscript()" aria-label="Transcript: off">📝</button>
+        </div>
+      </div>
+      <div class="transcript-panel" id="transcriptPanel" hidden aria-live="polite"></div>
       <div class="progress-area">
         <span class="time-label" id="timeCurrent">0:00</span>
         <div class="progress-bar-wrap" id="progressWrap"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
@@ -326,30 +420,67 @@ body {
       </div>
       <div>
         <div class="controls">
-          <button class="ctrl-btn" id="btnShuffle" onclick="togglePlayMode('shuffle')" title="Shuffle">🔀</button>
-          <button class="ctrl-btn" onclick="prevTrack()" title="Previous">⏮</button>
-          <button class="ctrl-btn primary" id="btnPlay" onclick="togglePlay()" title="Play/Pause">▶</button>
-          <button class="ctrl-btn" onclick="nextTrack()" title="Next">⏭</button>
-          <button class="ctrl-btn" id="btnRepeat" onclick="cycleRepeatMode()" title="Repeat count">🔁</button>
+          <button class="ctrl-btn" data-normal-only id="btnShuffle" onclick="togglePlayMode('shuffle')" aria-label="Shuffle" aria-pressed="false">➡️</button>
+          <button class="ctrl-btn" onclick="prevTrack()" aria-label="Previous">⏮</button>
+          <button class="ctrl-btn primary" id="btnPlay" onclick="togglePlay()" aria-label="Play/Pause">▶</button>
+          <button class="ctrl-btn" onclick="nextTrack()" aria-label="Next">⏭</button>
+          <button class="ctrl-btn" data-normal-only id="btnRepeat" onclick="cycleRepeatMode()" aria-label="Repeat count">🔁</button>
         </div>
       </div>
       <div class="controls-secondary">
-        <div class="fav-buttons">
-          <button class="fav-btn fav-1" onclick="doFavorite(1)" title="Add to favorites 1">1<span class="key-hint">⭐</span></button>
-          <button class="fav-btn fav-2" onclick="doFavorite(2)" title="Add to favorites 2">2<span class="key-hint">⭐</span></button>
-          <button class="fav-btn fav-3" onclick="doFavorite(3)" title="Add to favorites 3">3<span class="key-hint">⭐</span></button>
-          <button class="fav-btn fav-4" onclick="doFavorite(4)" title="Add to favorites 4">4<span class="key-hint">⭐</span></button>
-        </div>
-        <button class="ctrl-btn-sm" onclick="doSplit()" title="Split current audio">✂️ Split <span class="key">9</span></button>
-        <button class="ctrl-btn-sm" onclick="openSplitSettings()" title="Split silence threshold settings" style="padding:6px 8px;">⚙️</button>
-        <button class="ctrl-btn-sm" onclick="doMerge()" title="Merge with next">🔗 Merge <span class="key">0</span></button>
-        <button class="ctrl-btn-sm danger" onclick="doDelete()" title="Delete current audio">🗑️ Delete <span class="key">Del</span></button>
-        <button class="ctrl-btn-sm" onclick="doUndo()" title="Undo last operation">↩️ Undo <span class="key">Ctrl+Z</span></button>
+        <button class="fav-btn fav-1" onclick="doFavorite(1)" aria-label="Toggle favorite 1">1</button>
+        <button class="fav-btn fav-2" onclick="doFavorite(2)" aria-label="Toggle favorite 2">2</button>
+        <button class="fav-btn fav-3" onclick="doFavorite(3)" aria-label="Toggle favorite 3">3</button>
+        <button class="fav-btn fav-4" onclick="doFavorite(4)" aria-label="Toggle favorite 4">4</button>
+        <button class="edit-btn" data-normal-only id="splitBtn" onclick="doSplit()" aria-label="Split audio. Hold for settings">✂️</button>
+        <button class="edit-btn" data-normal-only onclick="doMerge()" aria-label="Merge with next">🔗</button>
+        <button class="edit-btn" data-normal-only onclick="doDelete()" aria-label="Delete current audio">🗑️</button>
+        <button class="edit-btn" data-normal-only onclick="doUndo()" aria-label="Undo last operation">↩️</button>
       </div>
     </div>
   </div>
 </div>
 <div class="toast-container" id="toastContainer"></div>
+
+<div class="modal-overlay" id="transcriptEditModal" onkeydown="event.stopPropagation()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="transcriptEditTitle">
+    <h3 id="transcriptEditTitle">Edit Original</h3>
+    <p class="modal-hint" id="transcriptEditName"></p>
+    <textarea id="transcriptEditText" aria-label="TXT content" spellcheck="false"></textarea>
+    <p class="modal-hint" id="transcriptEditError" role="alert"></p>
+    <div class="modal-buttons">
+      <button id="transcriptEditCancel" onclick="cancelTranscriptEdit()">Cancel</button>
+      <button class="primary" id="transcriptEditSave" onclick="saveTranscriptEdit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="translationSettingsModal" onkeydown="event.stopPropagation();if(event.key==='Escape')closeTranslationSettings()" onclick="if(event.target===this)closeTranslationSettings()">
+  <form class="modal" role="dialog" aria-modal="true" aria-labelledby="translationSettingsTitle" onsubmit="event.preventDefault();saveTranslationSettings()" novalidate>
+    <h3 id="translationSettingsTitle">Translation</h3>
+    <div class="modal-row">
+      <label for="translationSuffix">File suffix</label>
+      <input id="translationSuffix" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="previewTranslationName()">
+    </div>
+    <p class="modal-hint" id="translationPreview" aria-live="polite"></p>
+    <div class="modal-buttons">
+      <button type="button" onclick="closeTranslationSettings()">Cancel</button>
+      <button class="primary" id="translationSave" type="submit">Save</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal-overlay" id="librariesModal" onclick="if(event.target===this)closeLibraries()">
+  <div class="modal">
+    <h3>Libraries</h3>
+    <div class="library-list" id="libraryList"></div>
+    <div id="librarySyncStatus" role="status"></div>
+    <div class="modal-buttons">
+      <button onclick="closeLibraries()">Close</button>
+      <button class="primary" id="newLibraryBtn" onclick="createLibrary()">+ New library from folder</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal-overlay" id="splitSettingsModal" onclick="if(event.target===this)closeSplitSettings()">
   <div class="modal">
@@ -358,10 +489,19 @@ body {
       <label for="splitMinDurInput">Minimum silence duration (seconds)</label>
       <input type="number" id="splitMinDurInput" min="0.01" step="0.01" inputmode="decimal" onkeydown="if(event.key==='Enter'){event.preventDefault();saveSplitSettings();}else if(event.key==='Escape'){event.preventDefault();closeSplitSettings();}">
     </div>
-    <p class="modal-hint">Splits at silences longer than this value. Minimum 0.01 seconds.</p>
     <div class="modal-buttons">
       <button onclick="closeSplitSettings()">Cancel</button>
       <button class="primary" onclick="saveSplitSettings()">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="clearFavoriteModal" onclick="if(event.target===this)closeClearFavorite()" onkeydown="event.stopPropagation();if(event.key==='Escape')closeClearFavorite()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="clearFavoriteTitle">
+    <h3 id="clearFavoriteTitle"></h3>
+    <div class="modal-buttons">
+      <button onclick="closeClearFavorite()">Cancel</button>
+      <button class="primary" onclick="confirmClearFavorite()">Clear</button>
     </div>
   </div>
 </div>
@@ -386,7 +526,6 @@ body {
   <div class="modal">
     <h3>Challenge Mode</h3>
     <p class="modal-hint" id="challengeAvail" style="margin:0 0 14px;"></p>
-    <p class="modal-hint" style="margin:0 0 10px;">Select how many tracks to practice:</p>
     <div style="display:flex;gap:8px;margin-bottom:16px;">
       <button class="ch-count-btn" onclick="startChallenge(50)">50</button>
       <button class="ch-count-btn" onclick="startChallenge(100)">100</button>
@@ -405,26 +544,7 @@ body {
     <button class="ch-end-btn" onclick="finishChallenge()">End Challenge</button>
   </div>
   <ul class="ch-list" id="challengeList"></ul>
-  <div class="ch-player">
-    <div class="ch-now-title" id="challengeTitle"></div>
-    <div class="ch-progress-area">
-      <span class="time-label" id="chTimeCur">0:00</span>
-      <div class="ch-progress-wrap" id="chProgressWrap"><div class="ch-progress-bar"><div class="ch-progress-fill" id="chProgressFill"></div></div></div>
-      <span class="time-label right" id="chTimeTot">0:00</span>
-    </div>
-    <div class="ch-controls">
-      <button class="ctrl-btn" onclick="chPrev()" title="Previous">⏮</button>
-      <button class="ctrl-btn primary" id="challengePlayBtn" onclick="chTogglePlay()" title="Play/Pause">⏸</button>
-      <button class="ctrl-btn" onclick="chNext()" title="Next">⏭</button>
-    </div>
-    <div class="ch-fav-row">
-      <button class="fav-btn fav-1" id="chFav1" onclick="chFavorite(1)" title="Favorite 1">1</button>
-      <button class="fav-btn fav-2" id="chFav2" onclick="chFavorite(2)" title="Favorite 2">2</button>
-      <button class="fav-btn fav-3" id="chFav3" onclick="chFavorite(3)" title="Favorite 3">3</button>
-      <button class="fav-btn fav-4" id="chFav4" onclick="chFavorite(4)" title="Favorite 4">4</button>
-    </div>
-    <p class="ch-hint">Each track loops until you press Next. Listening time is recorded even while paused.</p>
-  </div>
+  <div id="challengePlayerHost" style="display:contents"></div>
 </div>
 
 <!-- Challenge: summary -->
@@ -438,20 +558,18 @@ body {
 
 <!-- Challenge: score viewer / bulk editor -->
 <div class="modal-overlay" id="challengeScoresModal" onclick="if(event.target===this)closeChallengeScores()">
-  <div class="modal" style="min-width:320px;">
+  <div class="modal">
     <h3>Stored Scores</h3>
     <div id="challengeScoresBody" style="max-height:40vh;overflow-y:auto;margin-bottom:10px;"></div>
-    <div class="modal-row" style="flex-direction:row;align-items:center;gap:8px;margin-bottom:3px;">
-      <button onclick="chDecAbove()" style="white-space:nowrap;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-deep);color:var(--text-primary);cursor:pointer;font-family:var(--font);font-size:13px;">-1 if score &ge;</button>
-      <input id="chScoreAboveVal" type="number" value="0" style="width:60px;">
-    </div>
-    <div class="modal-row" style="flex-direction:row;align-items:center;gap:8px;">
-      <button onclick="chIncBelow()" style="white-space:nowrap;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-deep);color:var(--text-primary);cursor:pointer;font-family:var(--font);font-size:13px;">+1 if score &le;</button>
-      <input id="chScoreBelowVal" type="number" value="0" style="width:60px;">
+    <div class="modal-row score-controls">
+      <button onclick="chDecAbove()">−1 if score ≥</button>
+      <input id="chScoreAboveVal" type="number" value="0" aria-label="Minimum score">
+      <button onclick="chIncBelow()">+1 if score ≤</button>
+      <input id="chScoreBelowVal" type="number" value="0" aria-label="Maximum score">
     </div>
     <div class="modal-buttons" style="margin-top:8px;">
       <button onclick="chResetScores()">Delete all scores</button>
-      <button class="primary" onclick="closeChallengeScores()">Close</button>
+      <button class="primary" onclick="closeChallengeScores()">Back</button>
     </div>
   </div>
 </div>
@@ -466,44 +584,396 @@ const SafPlugin = isNative ? window.Capacitor.Plugins.SafPlugin : null;
 // ═══════════════════════════════════════════════════════
 //  File System Abstraction
 // ═══════════════════════════════════════════════════════
+// Each library owns its directory list, favorites, caches, settings, and scores.
+// The selected ID is fixed until reload so pending work keeps its original scope.
+let activeLibraryId = localStorage.getItem('wav_active_library') || 'default';
+let currentLibrary = null, libraryReady = false, libraryBusy = false;
+const AppStorage = {
+  key(key, id = activeLibraryId) { return id === 'default' ? key : 'library:' + id + ':' + key; },
+  getItem(key) { return localStorage.getItem(this.key(key)); },
+  setItem(key, value) { localStorage.setItem(this.key(key), value); },
+  removeItem(key) { localStorage.removeItem(this.key(key)); }
+};
+const LibraryStore = {
+  async open() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('WavPlayerLibraries', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('libraries', {keyPath:'id'});
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  },
+  async all() {
+    if (isNative) return JSON.parse(localStorage.getItem('wav_libraries') || '[]');
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('libraries', 'readonly');
+      const request = tx.objectStore('libraries').getAll();
+      tx.oncomplete = () => { db.close(); resolve(request.result); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    });
+  },
+  async put(library) {
+    if (isNative) {
+      const libraries = await this.all(), index = libraries.findIndex(item => item.id === library.id);
+      if (index < 0) libraries.push(library); else libraries[index] = library;
+      localStorage.setItem('wav_libraries', JSON.stringify(libraries));
+      return;
+    }
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('libraries', 'readwrite');
+      tx.objectStore('libraries').put(library);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error || new Error('Library could not be saved')); };
+    });
+  },
+  async remove(id) {
+    if (isNative) {
+      const libraries = (await this.all()).filter(item => item.id !== id);
+      localStorage.setItem('wav_libraries', JSON.stringify(libraries));
+      return;
+    }
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('libraries', 'readwrite');
+      tx.objectStore('libraries').delete(id);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error || new Error('Library could not be deleted')); };
+    });
+  }
+};
+async function initLibraries() {
+  let libraries = await LibraryStore.all();
+  // Import the legacy single library only once, never after it has been deleted.
+  if (!libraries.length) {
+    let folders, favorites = [null, null, null, null];
+    if (isNative) {
+      const saved = await SafPlugin.getSavedFolders();
+      folders = Array.from(saved.folders || []).map(f => ({ref:f.uri, name:f.name}));
+      const old = JSON.parse(localStorage.getItem('favFolders') || 'null');
+      if (old) favorites = old.map(f => f ? {ref:f.uri, name:f.name} : null);
+    } else {
+      folders = (await idbGetAllFolders()).map(f => ({ref:f.ref, name:f.name}));
+      for (const f of await idbGetAllFavFolders()) favorites[f.index] = {ref:f.handle, name:f.name};
+    }
+    const original = {id:'default', name:'Original library', root:null, folders, favorites, createdAt:0};
+    await LibraryStore.put(original);
+    libraries.push(original);
+  }
+  currentLibrary = libraries.find(item => item.id === activeLibraryId) || libraries[0];
+  activeLibraryId = currentLibrary.id;
+  localStorage.setItem('wav_active_library', activeLibraryId);
+  document.getElementById('btnLibraries').setAttribute('aria-label', 'Switch library: ' + currentLibrary.name);
+}
+async function saveLibraryFolders(folders) {
+  const updated = {...currentLibrary, folders};
+  await LibraryStore.put(updated);
+  currentLibrary = updated;
+}
+function canChangeLibrary() {
+  if (!libraryReady || libraryBusy || state.opBusy || favoriteBusy || challenge.active || challenge.finishing) {
+    toast('Finish the current operation before switching libraries.', 'warning');
+    return false;
+  }
+  return true;
+}
+async function openLibraries() {
+  if (!canChangeLibrary()) return;
+  try {
+    const libraries = (await LibraryStore.all()).sort((a,b) => a.createdAt - b.createdAt);
+    if (state.opBusy) return;
+    const list = document.getElementById('libraryList');
+    list.replaceChildren();
+    document.getElementById('librarySyncStatus').textContent = '';
+    for (const library of libraries) {
+      const button = document.createElement('button');
+      button.className = 'library-item' + (library.id === activeLibraryId ? ' selected' : '');
+      button.textContent = library.name + (library.id === activeLibraryId ? ' ' : '');
+      button.onclick = () => switchLibrary(library.id);
+      const row = document.createElement('div');
+      row.className = 'library-row';
+      row.appendChild(button);
+      const rename = document.createElement('button');
+      rename.className = 'library-act'; rename.textContent = '✎'; rename.setAttribute('aria-label', 'Rename library');
+      rename.onclick = () => renameLibrary(library.id);
+      row.appendChild(rename);
+      const sync = document.createElement('button');
+      sync.className = 'library-act'; sync.textContent = '↻'; sync.setAttribute('aria-label', 'Sync TXT');
+      sync.onclick = () => syncLibrary(library);
+      row.appendChild(sync);
+      if (library.id !== activeLibraryId) {
+        const del = document.createElement('button');
+        del.className = 'library-act'; del.textContent = '✕'; del.setAttribute('aria-label', 'Delete library');
+        del.onclick = () => deleteLibrary(library.id, library.name);
+        row.appendChild(del);
+      }
+      list.appendChild(row);
+    }
+    document.getElementById('librariesModal').classList.add('show');
+  } catch (e) { toast('Cannot load libraries: ' + e.message, 'error'); }
+}
+function closeLibraries() {
+  if (!libraryBusy) document.getElementById('librariesModal').classList.remove('show');
+}
+async function renameLibrary(id) {
+  if (libraryBusy) return;
+  try {
+    const stored = (await LibraryStore.all()).find(item => item.id === id);
+    if (!stored) throw new Error('Library not found');
+    const library = id === activeLibraryId ? currentLibrary : stored;
+    const input = prompt('Rename library:', library.name);
+    if (input === null) return;
+    const name = input.trim();
+    if (!name || name === library.name) return;
+    const updated = {...library, name};
+    await LibraryStore.put(updated);
+    if (id === activeLibraryId) {
+      currentLibrary = updated;
+      document.getElementById('btnLibraries').setAttribute('aria-label', 'Switch library: ' + name);
+    }
+    await openLibraries();
+  } catch (e) { toast('Cannot rename library: ' + e.message, 'error'); }
+}
+async function deleteLibrary(id, name) {
+  if (!canChangeLibrary()) return;
+  if (id === activeLibraryId) return;
+  if (!confirm('Delete library "' + name + '" and its settings and scores?\nAudio files will be kept.')) return;
+  try {
+    await LibraryStore.remove(id);
+    const prefix = 'library:' + id + ':';
+    // Only the original library used unprefixed keys. Never clear global or other libraries' data.
+    const legacy = ['favFolders','pb_state','splitMinDur','translationSuffix','challengeScores','welcomeHidden'];
+    for (const key of Object.keys(localStorage)) {
+      const owned = id === 'default'
+        ? legacy.includes(key) || /^(fc_|favc_|welcomeText:)/.test(key)
+        : key.startsWith(prefix);
+      if (owned) localStorage.removeItem(key);
+    }
+    await openLibraries();
+  } catch (e) { toast('Cannot delete library: ' + e.message, 'error'); }
+}
+async function switchLibrary(id) {
+  if (!canChangeLibrary()) return;
+  if (id === activeLibraryId) { closeLibraries(); return; }
+  libraryBusy = true;
+  try {
+    const library = (await LibraryStore.all()).find(item => item.id === id);
+    if (!library) throw new Error('Library not found');
+    if (!isNative) {
+      for (const folder of library.folders) {
+        if (!await FS.requestPermission(folder.ref)) throw new Error('Folder access was not granted');
+      }
+    }
+    activateLibrary(id);
+  } catch (e) { libraryBusy = false; toast('Cannot switch library: ' + e.message, 'error'); }
+}
+function activateLibrary(id) {
+  // Save against the old namespace; a fresh page clears every in-memory state.
+  if (_pbReady) savePlaybackState();
+  stopPbSave(); audio.pause(); playbackRequest++;
+  localStorage.setItem('wav_active_library', id);
+  window.location.reload();
+}
+async function createLibrary() {
+  if (!canChangeLibrary()) return;
+  // Android supplies its own starter folder, so new libraries do not inherit a device folder.
+  const first = isNative ? null : state.folders[0];
+  if (!isNative && !first) { toast('Add the first audio folder before creating a library.', 'warning'); return; }
+  libraryBusy = true;
+  const button = document.getElementById('newLibraryBtn');
+  button.disabled = true;
+  try {
+    const root = await FS.pickDirectory();
+    const libraries = await LibraryStore.all();
+    for (const library of libraries) {
+      if (library.root && await sameFolder(root, library.root)) {
+        activateLibrary(library.id);
+        return;
+      }
+    }
+    button.textContent = 'Scanning folders...';
+    const children = await FS.listDirectories(root.ref);
+    const favorites = [];
+    for (const name of ['1', '2', '3', '4']) {
+      favorites.push(children.find(f => f.name === name) || await FS.ensureDirectory(root.ref, name));
+    }
+    const folders = first ? [{ref:first.ref, name:first.name}, ...favorites] : [...favorites];
+    const others = children.filter(f => !['1','2','3','4'].includes(f.name))
+      .sort((a,b) => a.name.localeCompare(b.name, 'en', {sensitivity:'base'}) || a.name.localeCompare(b.name, 'en'));
+    for (const folder of others) {
+      if (!first || !await sameFolder(folder, first)) folders.push(folder);
+    }
+    // Verify the full list before publishing the new library.
+    const fileLists = [];
+    for (const folder of folders) fileLists.push(await FS.listWavFiles(folder.ref));
+    const library = {id:crypto.randomUUID(), name:root.name, root, folders, favorites, createdAt:Date.now()};
+    await LibraryStore.put(library);
+    for (let i = 0; i < folders.length; i++) {
+      const files = fileLists[i].map(f => ({name:f.name, ref:isNative ? f.ref : null}));
+      try { localStorage.setItem(AppStorage.key(FileCache._key(folders[i].name), library.id), JSON.stringify({files, ts:Date.now()})); } catch (e) {}
+    }
+    activateLibrary(library.id);
+  } catch (e) {
+    if (e.name !== 'AbortError' && e.message !== 'cancelled') toast('Cannot create library: ' + e.message, 'error');
+  } finally {
+    libraryBusy = false; button.disabled = false; button.textContent = '+ New library from folder';
+  }
+}
+
+const NAME_COLLATOR = new Intl.Collator(undefined, {numeric: true});
+// A fresh, editable copy on each launch. The APK asset and user directories stay untouched.
+// File objects never go through the Android document provider or its URI cache.
+const welcomeFolder = {
+  name: 'Welcome',
+  files: new Map(),
+  async start() {
+    const response = await fetch('Welcome.wav');
+    if (!response.ok) throw new Error('Cannot load Welcome.wav');
+    const data = await response.blob();
+    if (data.size < 44) throw new Error('Invalid Welcome.wav');
+    this.files.clear();
+    const track = this.write('Welcome.wav', data);
+    const name = 'Welcome.txt';
+    const text = AppStorage.getItem('welcomeText:' + name) ?? 'Double-tap to edit. Press and hold to copy.';
+    this.files.set(name, {name, ref:new File([text], name, {type:'text/plain'})});
+    return {ref:this, name:this.name, files:[track]};
+  },
+  write(name, data) {
+    const text = /\.txt$/i.test(name);
+    if (text) AppStorage.setItem('welcomeText:' + name, new TextDecoder().decode(data));
+    const file = {name, ref:new File([data],name,{type:text ? 'text/plain' : 'audio/wav'})};
+    this.files.set(name,file);
+    return file;
+  },
+  find(name) {
+    if (this.files.has(name)) return this.files.get(name);
+    const text = AppStorage.getItem('welcomeText:' + name);
+    return text === null ? null : {name, ref:new File([text],name,{type:'text/plain'})};
+  }
+};
 const FS = {
   async pickDirectory() {
-    if (isNative) { const r = await SafPlugin.pickDirectory(); return { ref: r.uri, name: r.name }; }
+    if (isNative) { const r = await SafPlugin.pickDirectory({saveToLegacy:false}); return { ref: r.uri, name: r.name }; }
     if (!window.showDirectoryPicker) throw new Error('Browser does not support folder selection');
     const h = await window.showDirectoryPicker({ mode: 'readwrite' });
     return { ref: h, name: h.name };
   },
-  async listWavFiles(folderRef) {
+  async listDirectories(folderRef) {
     if (isNative) {
-      const r = await SafPlugin.listWavFiles({ uri: folderRef });
+      const result = await SafPlugin.listDirectories({uri:folderRef});
+      return Array.from(result.folders || []).map(f => ({ref:f.uri, name:f.name}));
+    }
+    const folders = [];
+    for await (const entry of folderRef.values()) if (entry.kind === 'directory') folders.push({ref:entry, name:entry.name});
+    return folders;
+  },
+  async ensureDirectory(folderRef, name) {
+    if (isNative) {
+      const result = await SafPlugin.ensureDirectory({uri:folderRef, name});
+      return {ref:result.uri, name:result.name};
+    }
+    const handle = await folderRef.getDirectoryHandle(name, {create:true});
+    return {ref:handle, name:handle.name};
+  },
+  async listWavFiles(folderRef) {
+    return (await this.listAudioFiles(folderRef)).filter(f => /\.wav$/i.test(f.name));
+  },
+  async listAudioFiles(folderRef, includeText = false, withModified = false) {
+    if (folderRef === welcomeFolder) {
+      return [...welcomeFolder.files.values()].filter(f => includeText || /\.wav$/i.test(f.name))
+        .sort((a,b) => NAME_COLLATOR.compare(a.name,b.name));
+    }
+    if (isNative) {
+      const r = await SafPlugin.listWavFiles({ uri: folderRef, includeText, withModified });
       const arr = Array.isArray(r.files) ? r.files : JSON.parse(JSON.stringify(r.files || []));
-      return arr.filter(f => f.name.toLowerCase().endsWith('.wav')).sort((a,b) => a.name.localeCompare(b.name,undefined,{numeric:true})).map(f => ({ ref: f.uri, name: f.name }));
+      if (withModified) return arr.map(f => ({ref:f.uri, name:f.name, modified:f.modified}));
+      return arr.filter(f => /\.wav$/i.test(f.name) || (includeText && /\.txt$/i.test(f.name))).sort((a,b) => NAME_COLLATOR.compare(a.name, b.name)).map(f => ({ ref: f.uri, name: f.name }));
     }
     const files = [];
-    for await (const e of folderRef.values()) { if (e.kind==='file' && e.name.toLowerCase().endsWith('.wav')) files.push({ref:e, name:e.name}); }
-    return files.sort((a,b) => a.name.localeCompare(b.name,undefined,{numeric:true}));
+    for await (const e of folderRef.values()) { if (e.kind==='file' && (/\.wav$/i.test(e.name) || (includeText && /\.txt$/i.test(e.name)))) files.push({ref:e, name:e.name}); }
+    return withModified ? files : files.sort((a,b) => NAME_COLLATOR.compare(a.name, b.name));
+  },
+  async findFile(folderRef, name) {
+    if (folderRef === welcomeFolder) return welcomeFolder.find(name);
+    if (isNative) {
+      try {
+        const result = await SafPlugin.findFile({uri:folderRef, name});
+        return result.found ? {ref:result.uri, name:result.name} : null;
+      } catch (e) {
+        if (e.code !== 'UNIMPLEMENTED') throw e;
+      }
+      return (await this.listAudioFiles(folderRef, true)).find(file => file.name === name) || null;
+    }
+    try {
+      const handle = await folderRef.getFileHandle(name);
+      return {ref:handle, name:handle.name};
+    } catch (e) {
+      if (e.name !== 'NotFoundError') throw e;
+    }
+    return null;
   },
   async getPlaybackUrl(fileRef) {
+    if (fileRef instanceof File) return URL.createObjectURL(fileRef);
     if (isNative) { const r = await SafPlugin.getFileForPlayback({uri:fileRef}); return window.Capacitor.convertFileSrc(r.path); }
     return URL.createObjectURL(await fileRef.getFile());
   },
   async readFileBuffer(fileRef) {
+    if (fileRef instanceof File) return fileRef.arrayBuffer();
     if (isNative) { const r = await SafPlugin.readFileData({uri:fileRef}); return base64ToArrayBuffer(r.data); }
     return await (await fileRef.getFile()).arrayBuffer();
   },
   async writeFile(folderRef, fileName, arrayBuffer) {
+    if (folderRef === welcomeFolder) return welcomeFolder.write(fileName,arrayBuffer);
     if (isNative) { const b64=arrayBufferToBase64(arrayBuffer); const r=await SafPlugin.writeFile({dirUri:folderRef,fileName,data:b64}); return {ref:r.uri, name:r.name||fileName}; }
     const h = await folderRef.getFileHandle(fileName,{create:true}); const w=await h.createWritable(); await w.write(arrayBuffer); await w.close(); return {ref:h, name:fileName};
   },
   async deleteFile(folderRef, fileName, fileRef) {
+    if (folderRef === welcomeFolder) {
+      if (/\.txt$/i.test(fileName)) AppStorage.removeItem('welcomeText:' + fileName);
+      welcomeFolder.files.delete(fileName);
+      return;
+    }
     if (isNative) { await SafPlugin.deleteFile({uri:fileRef}); } else { await folderRef.removeEntry(fileName); }
   },
-  async getSavedFolders() {
-    if (isNative) { const r=await SafPlugin.getSavedFolders(); const a=Array.isArray(r.folders)?r.folders:JSON.parse(JSON.stringify(r.folders||[])); return a.map(f=>({ref:f.uri,name:f.name})); }
-    return await idbGetAllFolders();
+  async saveToDownloads(fileName, mimeType, arrayBuffer) {
+    if (isNative) {
+      return await SafPlugin.saveToDownloads({fileName, mimeType, data:arrayBufferToBase64(arrayBuffer)});
+    }
+    const url = URL.createObjectURL(new Blob([arrayBuffer], {type:mimeType}));
+    const link = document.createElement('a');
+    link.href = url; link.download = fileName; link.style.display = 'none';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    return {name:fileName};
   },
-  async saveFolder(ref,name) { if (!isNative) return await idbSaveFolder(ref,name); return null; },
-  async removeFolder(ref) { if (isNative) await SafPlugin.removeSavedFolder({uri:ref}); },
+  async getSavedFolders() { return currentLibrary.folders; },
+  async saveFolder(ref, name) {
+    const folders = currentLibrary.folders.slice();
+    for (const folder of folders) if (await sameFolder(folder, {ref})) return null;
+    folders.push({ref, name});
+    await saveLibraryFolders(folders);
+    return null;
+  },
+  async removeFolder(ref) {
+    if (ref === welcomeFolder) {
+      AppStorage.setItem('welcomeHidden','1');
+      welcomeFolder.files.clear();
+      return;
+    }
+    const folders = [];
+    for (const folder of currentLibrary.folders) if (!await sameFolder(folder, {ref})) folders.push(folder);
+    if (isNative) {
+      const retainedUris=[];
+      for (const library of await LibraryStore.all()) {
+        const retained=library.id===activeLibraryId ? folders : library.folders;
+        if (library.root) retainedUris.push(library.root.ref);
+        for (const folder of [...retained,...library.favorites.filter(Boolean)]) retainedUris.push(folder.ref);
+      }
+      await SafPlugin.removeSavedFolder({uri:ref,retainedUris});
+    }
+    await saveLibraryFolders(folders);
+  },
   async requestPermission(handle) {
     if (isNative) return true;
     const o={mode:'readwrite'}; if (await handle.queryPermission(o)==='granted') return true; return (await handle.requestPermission(o))==='granted';
@@ -513,6 +983,61 @@ const FS = {
 function arrayBufferToBase64(buf) { const b=new Uint8Array(buf); let r=''; for(let i=0;i<b.length;i+=32768){const c=b.subarray(i,Math.min(i+32768,b.length)); r+=String.fromCharCode.apply(null,c);} return btoa(r); }
 function base64ToArrayBuffer(s) { const b=atob(s); const a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a.buffer; }
 
+// Build a small standards-compliant XLSX without adding a network/runtime dependency.
+// Duration values are stored as integer microseconds so Excel can calculate with them directly.
+const _xlsxCrcTable = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);t[n]=c>>>0;} return t; })();
+function xlsxXmlEsc(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');}
+function xlsxCrc32(bytes){let c=0xffffffff;for(const b of bytes)c=_xlsxCrcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0;}
+function xlsxLe(size, values){const b=new Uint8Array(size),v=new DataView(b.buffer);values.forEach(([o,n,w])=>{if(w===2)v.setUint16(o,n,true);else v.setUint32(o,n>>>0,true);});return b;}
+function xlsxConcat(parts){const size=parts.reduce((n,p)=>n+p.length,0),out=new Uint8Array(size);let at=0;for(const p of parts){out.set(p,at);at+=p.length;}return out;}
+function xlsxDosDateTime(date){let year=Math.max(1980,date.getFullYear());return{time:(date.getHours()<<11)|(date.getMinutes()<<5)|Math.floor(date.getSeconds()/2),date:((year-1980)<<9)|((date.getMonth()+1)<<5)|date.getDate()};}
+function xlsxStoredZip(entries, stamp){
+  const enc=new TextEncoder(),locals=[],centrals=[];let offset=0;
+  const dt=xlsxDosDateTime(stamp);
+  for(const entry of entries){
+    const name=enc.encode(entry.name),data=typeof entry.data==='string'?enc.encode(entry.data):entry.data,crc=xlsxCrc32(data);
+    const local=xlsxLe(30,[[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,dt.time,2],[12,dt.date,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,name.length,2],[28,0,2]]);
+    locals.push(local,name,data);
+    const central=xlsxLe(46,[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,dt.time,2],[14,dt.date,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,name.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,offset,4]]);
+    centrals.push(central,name); offset+=local.length+name.length+data.length;
+  }
+  const centralSize=centrals.reduce((n,p)=>n+p.length,0);
+  const end=xlsxLe(22,[[0,0x06054b50,4],[4,0,2],[6,0,2],[8,entries.length,2],[10,entries.length,2],[12,centralSize,4],[16,offset,4],[20,0,2]]);
+  return xlsxConcat([...locals,...centrals,end]);
+}
+function xlsxColName(index){let s='';for(let n=index+1;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s;}
+function xlsxStringCell(ref,value,style){return`<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xlsxXmlEsc(value)}</t></is></c>`;}
+function xlsxNumberCell(ref,value){return`<c r="${ref}" s="3"><v>${Math.round(value)}</v></c>`;}
+function buildChallengeWorkbook(columns, completedAt){
+  const maxPlays=columns.reduce((m,c)=>Math.max(m,c.plays.length),0),lastCol=xlsxColName(columns.length),lastRow=2+maxPlays;
+  const rows=[];
+  let cells=xlsxStringCell('A1','Metric',1);
+  columns.forEach((c,i)=>{cells+=xlsxStringCell(xlsxColName(i+1)+'1',c.name.replace(/\.wav$/i,''),1);});
+  rows.push(`<row r="1" ht="30" customHeight="1">${cells}</row>`);
+  cells=xlsxStringCell('A2','Total Duration (microseconds)',2);
+  columns.forEach((c,i)=>{cells+=xlsxNumberCell(xlsxColName(i+1)+'2',c.plays.reduce((sum,n)=>sum+n,0));});
+  rows.push(`<row r="2" ht="22" customHeight="1">${cells}</row>`);
+  for(let p=0;p<maxPlays;p++){
+    const row=p+3;cells=xlsxStringCell('A'+row,`Playback ${p+1} Duration (microseconds)`,2);
+    columns.forEach((c,i)=>{if(p<c.plays.length)cells+=xlsxNumberCell(xlsxColName(i+1)+row,c.plays[p]);});
+    rows.push(`<row r="${row}" ht="22" customHeight="1">${cells}</row>`);
+  }
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:${lastCol}${lastRow}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="28" customWidth="1"/><col min="2" max="${columns.length+1}" width="24" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData></worksheet>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF1F2937"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2563EB"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEFF6FF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFD1D5DB"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const iso=completedAt.toISOString();
+  return xlsxStoredZip([
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>'},
+    {name:'docProps/app.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>WAV Player</Application></Properties>'},
+    {name:'docProps/core.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:creator>WAV Player</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${iso}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${iso}</dcterms:modified></cp:coreProperties>`},
+    {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="Challenge Record" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/styles.xml',data:styles},
+    {name:'xl/worksheets/sheet1.xml',data:sheet}
+  ],completedAt);
+}
+function challengeFileName(date){const p=n=>String(n).padStart(2,'0');return`${date.getFullYear()}${p(date.getMonth()+1)}${p(date.getDate())}${p(date.getHours())}${p(date.getMinutes())}${p(date.getSeconds())}.xlsx`;}
+
 // ═══════════════════════════════════════════════════════
 //  FileCache — localStorage cache for file lists
 // ═══════════════════════════════════════════════════════
@@ -521,13 +1046,13 @@ const FileCache = {
   save(folderName, files) {
     try {
       const d = files.map(f => ({ name: f.name, ref: isNative ? f.ref : null }));
-      localStorage.setItem(this._key(folderName), JSON.stringify({ files: d, ts: Date.now() }));
+      AppStorage.setItem(this._key(folderName), JSON.stringify({ files: d, ts: Date.now() }));
     } catch(e) {}
   },
   load(folderName) {
-    try { const r=localStorage.getItem(this._key(folderName)); if(!r) return null; return JSON.parse(r).files||null; } catch(e) { return null; }
+    try { const r=AppStorage.getItem(this._key(folderName)); if(!r) return null; return JSON.parse(r).files||null; } catch(e) { return null; }
   },
-  remove(folderName) { try { localStorage.removeItem(this._key(folderName)); } catch(e) {} },
+  remove(folderName) { try { AppStorage.removeItem(this._key(folderName)); } catch(e) {} },
 };
 
 // ═══════════════════════════════════════════════════════
@@ -535,38 +1060,47 @@ const FileCache = {
 // ═══════════════════════════════════════════════════════
 const FavCache = {
   _data: {},
-  _loaded: {},
+  _version: [0,0,0,0],
+
+  replace(index, names) {
+    this._version[index]++;
+    this._data[index] = new Set(names);
+    this._persist(index);
+    updateFavButtonStates();
+  },
 
   async refresh(index) {
     const fav = favState.folders[index];
-    if (!fav) { this._data[index] = new Set(); this._loaded[index] = true; return; }
+    if (!fav) return;
+    const version = ++this._version[index];
     try {
       const files = await FS.listWavFiles(fav.ref);
-      this._data[index] = new Set(files.map(f => f.name));
-      this._persist(index);
-    } catch(e) { this._data[index] = new Set(); }
-    this._loaded[index] = true;
+      if (fav === favState.folders[index] && version === this._version[index])
+        this.replace(index, files.map(f => f.name));
+    } catch(e) { console.warn('Cannot refresh favorites', e); }
   },
 
   loadFromDisk(index) {
     const fav = favState.folders[index];
     if (!fav) { this._data[index] = new Set(); return; }
     try {
-      const raw = localStorage.getItem('favc_' + index);
+      const raw = AppStorage.getItem('favc_' + index);
       this._data[index] = raw ? new Set(JSON.parse(raw)) : new Set();
-      if (raw) this._loaded[index] = true;
     } catch(e) { this._data[index] = new Set(); }
   },
 
   has(index, fileName) { return this._data[index] ? this._data[index].has(fileName) : false; },
-  add(index, fileName) { if (!this._data[index]) this._data[index] = new Set(); this._data[index].add(fileName); this._persist(index); },
-  remove(index, fileName) { if (this._data[index]) this._data[index].delete(fileName); this._persist(index); },
-
-  _persist(index) {
-    try { localStorage.setItem('favc_' + index, JSON.stringify([...(this._data[index] || [])])); } catch(e) {}
+  set(index, fileName, present) {
+    this._version[index]++;
+    const names = this._data[index] || (this._data[index] = new Set());
+    if (present) names.add(fileName); else names.delete(fileName);
+    this._persist(index);
   },
 
-  invalidate(index) { this._loaded[index] = false; },
+  _persist(index) {
+    try { AppStorage.setItem('favc_' + index, JSON.stringify([...(this._data[index] || [])])); } catch(e) {}
+  },
+
 };
 
 // ═══════════════════════════════════════════════════════
@@ -590,7 +1124,7 @@ async function idbRemoveFavFolder(i) { const db=await idbOpen(); return new Prom
 //  State
 // ═══════════════════════════════════════════════════════
 const state = { folders:[], activeFolderIdx:-1, activeTrackIdx:-1, isPlaying:false, loopMode:'one', shuffleOn:false, shuffleOrder:[], shufflePos:-1, undoStack:[], silenceMinDur:0.2, opBusy:false };
-const repeatState = { mode:'inf', count:0 }; // mode: 'inf'=一直循环, 1/2/3=循环几次后换下一首
+const repeatState = { mode:'inf', count:0 }; // 'inf' loops indefinitely; 1/2/3 advances after that many plays.
 const favState = { folders: [null,null,null,null] };
 const audio = new Audio(); audio.preload = 'auto';
 let currentObjectUrl = null, isSeeking = false;
@@ -598,92 +1132,523 @@ let currentObjectUrl = null, isSeeking = false;
 // ═══════════════════════════════════════════════════════
 //  Favorites
 // ═══════════════════════════════════════════════════════
+
+// Both texts follow the same track, with independent off / current / always modes.
+const transcriptState = {modes:{original:0, translation:0}, folder:null, file:null, request:0};
+const transcriptButtons = {original:document.getElementById('transcriptBtn'), translation:document.getElementById('translationBtn')};
+const transcriptPanel = document.getElementById('transcriptPanel');
+const TranscriptCache = {
+  invalidate(ref) {},
+  seed(ref, files) {},
+  async find(ref, name, suffix) {
+    return FS.findFile(ref, transcriptName(name, suffix));
+  }
+};
+let playbackRequest = 0;
+function transcriptName(name, suffix = '') {
+  return name.replace(/\.wav$/i, '') + (suffix ? '_' + suffix : '') + '.txt';
+}
+function findTranscript(files, name, suffix) {
+  const target = transcriptName(name, suffix);
+  return files.find(f => f.name === target);
+}
+async function readIndexedTranscript(ref, name, files, suffix) {
+  const file=files ? findTranscript(files,name,suffix) : await TranscriptCache.find(ref,name,suffix);
+  return file ? {file,data:await FS.readFileBuffer(file.ref)} : {file:null,data:null};
+}
+async function readTranscript(folder, file) {
+  return (await readIndexedTranscript(folder.ref,file.name)).data;
+}
+function decodeTranscript(buffer) {
+  const bytes = new Uint8Array(buffer);
+  if (bytes[0]===255 && bytes[1]===254) return new TextDecoder('utf-16le').decode(bytes);
+  if (bytes[0]===254 && bytes[1]===255) return new TextDecoder('utf-16be').decode(bytes);
+  try { return new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+  catch (e) { return new TextDecoder('gbk').decode(bytes); }
+}
+let transcriptEdit = null;
+function openTranscriptEditor(display) {
+  if (transcriptEdit || !display || transcriptPanel.hidden) return;
+  transcriptEdit = {...display, saving:false};
+  const translation = display.kind === 'translation';
+  document.getElementById('transcriptEditTitle').textContent = translation ? 'Edit Translation' : 'Edit Original';
+  document.getElementById('transcriptEditModal').classList.toggle('translation', translation);
+  document.getElementById('transcriptEditName').textContent = transcriptEdit.folder.name + ' / ' + transcriptEdit.name;
+  document.getElementById('transcriptEditText').value = transcriptEdit.text;
+  document.getElementById('transcriptEditText').disabled = false;
+  document.getElementById('transcriptEditSave').disabled = false;
+  document.getElementById('transcriptEditCancel').disabled = false;
+  document.getElementById('transcriptEditError').textContent = '';
+  document.getElementById('transcriptEditModal').classList.add('show');
+  document.getElementById('transcriptEditText').focus();
+}
+function cancelTranscriptEdit() {
+  if (transcriptEdit?.saving) return;
+  transcriptEdit = null;
+  document.getElementById('transcriptEditModal').classList.remove('show');
+  document.getElementById('transcriptEditText').value = '';
+}
+async function saveTranscriptEdit() {
+  const edit = transcriptEdit;
+  if (!edit || edit.saving) return;
+  const input = document.getElementById('transcriptEditText');
+  const value = input.value;
+  if (value.replace(/\r\n/g,'\n') === edit.text.replace(/\r\n/g,'\n')) { cancelTranscriptEdit(); return; }
+  edit.saving = true;
+  input.disabled = true;
+  document.getElementById('transcriptEditSave').disabled = true;
+  document.getElementById('transcriptEditCancel').disabled = true;
+  document.getElementById('transcriptEditError').textContent = '';
+  try {
+    const content = edit.text.includes('\r\n') ? value.replace(/\r?\n/g,'\r\n') : value;
+    // Save to the TXT captured on opening, even if playback has since changed tracks.
+    await FS.writeFile(edit.folder.ref, edit.name, new TextEncoder().encode(content).buffer);
+    TranscriptCache.invalidate(edit.folder.ref);
+    edit.saving = false;
+    cancelTranscriptEdit();
+    void renderTranscript();
+  } catch (error) {
+    edit.saving = false;
+    input.disabled = false;
+    document.getElementById('transcriptEditSave').disabled = false;
+    document.getElementById('transcriptEditCancel').disabled = false;
+    document.getElementById('transcriptEditError').textContent = 'Cannot save TXT: ' + error.message;
+  }
+}
+function translationSuffix() {
+  return AppStorage.getItem('translationSuffix') || '';
+}
+function previewTranslationName() {
+  const suffix = document.getElementById('translationSuffix').value.trim();
+  const valid = !/[\\/:*?"<>|\x00-\x1f]/.test(suffix);
+  document.getElementById('translationSave').disabled = !valid;
+  const preview = suffix && transcriptState.file ? transcriptName(transcriptState.file.name, suffix) : '';
+  document.getElementById('translationPreview').textContent = valid ? preview : 'Invalid file suffix.';
+  return valid ? suffix : null;
+}
+function openTranslationSettings() {
+  const modal = document.getElementById('translationSettingsModal');
+  const input = document.getElementById('translationSuffix');
+  input.value = translationSuffix();
+  previewTranslationName();
+  modal.classList.add('show');
+  input.focus();
+  input.select();
+}
+function closeTranslationSettings() {
+  document.getElementById('translationSettingsModal').classList.remove('show');
+}
+function saveTranslationSettings() {
+  const suffix = previewTranslationName();
+  if (suffix === null) return;
+  try {
+    if (suffix) AppStorage.setItem('translationSuffix',suffix);
+    else AppStorage.removeItem('translationSuffix');
+  }
+  catch (e) { toast('Cannot save suffix: ' + e.message,'error'); return; }
+  closeTranslationSettings();
+  if (transcriptState.modes.translation) {
+    if (!suffix) transcriptState.modes.translation = 0;
+    void renderTranscript();
+  }
+}
+function resetTranscript() {
+  transcriptState.modes.original = transcriptState.modes.translation = 0;
+  setTranscriptTrack(null,null);
+}
+function setTranscriptTrack(folder, file) {
+  const t = transcriptState;
+  // A finite repeat can wrap a one-track playlist back to the same entry.
+  if (file && t.file === file && t.folder === folder && audio.ended) return;
+  if (t.folder?.ref !== folder?.ref || t.file?.name !== file?.name) {
+    for (const kind of Object.keys(t.modes)) if (t.modes[kind] === 1) t.modes[kind] = 0;
+  }
+  t.folder = folder; t.file = file;
+  void renderTranscript();
+}
+function transcriptLabel(kind) {
+  const label = kind === 'original' ? 'Transcript' : 'Translation';
+  return label + ': ' + ['off','current track','always'][transcriptState.modes[kind]];
+}
+function cycleTranscript(kind = 'original') {
+  if (kind === 'translation' && !translationSuffix()) return toast('Hold to set a suffix.');
+  const modes = transcriptState.modes;
+  modes[kind] = (modes[kind]+1)%3;
+  void renderTranscript();
+  toast(transcriptLabel(kind),'success');
+}
+async function renderTranscript() {
+  const {folder, file, modes} = transcriptState;
+  const request = ++transcriptState.request;
+  const visible = [];
+  for (const [kind,button] of Object.entries(transcriptButtons)) {
+    button.setAttribute('aria-label',transcriptLabel(kind));
+    button.classList.toggle('active',modes[kind] !== 0);
+    button.classList.toggle('persistent',modes[kind] === 2);
+    if (modes[kind] && folder && file) visible.push(kind);
+  }
+  transcriptPanel.replaceChildren();
+  transcriptPanel.hidden = !visible.length;
+  // Insert in reading order before I/O so a faster translation never appears above the original.
+  await Promise.all(visible.map(async kind => {
+    const part = document.createElement('div');
+    part.className = 'transcript-part transcript-status';
+    part.dataset.kind = kind;
+    part.textContent = kind === 'original' ? 'Loading transcript...' : 'Loading translation...';
+    transcriptPanel.appendChild(part);
+    const suffix = kind === 'translation' ? translationSuffix() : '';
+    try {
+      const result = await readIndexedTranscript(folder.ref,file.name,null,suffix);
+      if (request !== transcriptState.request) return;
+      const text = result.data === null ? '' : decodeTranscript(result.data);
+      const name = result.file?.name || transcriptName(file.name,suffix);
+      // Hide only boundary newlines. The editor keeps the complete file, including line endings.
+      const shown = visible.length === 1 ? text : kind === 'original'
+        ? text.replace(/[\r\n]+$/,'') : text.replace(/^[\r\n]+/,'');
+      if (shown) part.classList.remove('transcript-status');
+      part.textContent = result.data === null ? 'No matching TXT file.' : (shown || 'The TXT file is empty.');
+      part.ondblclick = () => openTranscriptEditor({kind,folder,name,text});
+    } catch (e) {
+      if (request === transcriptState.request) part.textContent = 'Cannot read ' + kind + ': ' + e.message;
+    }
+  }));
+}
+// A SAF tree grant and a document URI within another grant can name the same directory.
+function folderKey(ref) {
+  if (typeof ref !== 'string' || !ref.startsWith('content://')) return ref;
+  try {
+    const uri = new URL(ref);
+    const parts = uri.pathname.split('/');
+    const id = parts[3] === 'document' ? parts[4] : parts[2];
+    if (parts[1] === 'tree' && id) return uri.host + '/' + decodeURIComponent(id);
+  } catch {}
+  return ref;
+}
+async function sameFolder(a, b) {
+  if (a.ref === b.ref) return true;
+  return !isNative && !!a.ref?.isSameEntry && await a.ref.isSameEntry(b.ref);
+}
+async function favoriteIndex(folder) {
+  for (let i = 0; i < favState.folders.length; i++) {
+    if (favState.folders[i] && await sameFolder(folder, favState.folders[i])) return i;
+  }
+  return -1;
+}
+async function folderIndex(folder) {
+  for (let i = 0; i < state.folders.length; i++) {
+    const entry=state.folders[i];
+    if (isNative ? folderKey(folder.ref)===folderKey(entry.ref) : await sameFolder(folder,entry)) return i;
+  }
+  return -1;
+}
+function sameTextBytes(a,b) {
+  if (a.byteLength!==b.byteLength) return false;
+  const left=new Uint8Array(a), right=new Uint8Array(b);
+  for (let i=0;i<left.length;i++) if (left[i]!==right[i]) return false;
+  return true;
+}
+
+// Explicit library sync. Use saved directories, including favorite-only locations, without
+// activating the selected library or using the playback cache as a directory listing.
+let syncingLibrary = false;
+async function syncLibrary(library) {
+  if (!canChangeLibrary()) return;
+  const suffix=localStorage.getItem(AppStorage.key('translationSuffix',library.id)) || '';
+  const kind=suffix ? 'Originals and _'+suffix+' translations' : 'Originals only';
+  if (!confirm('Sync TXT in "'+library.name+'"?\n'+kind+'. Newest copies replace older ones.\nThis may take a while.')) return;
+  const status=document.getElementById('librarySyncStatus');
+  const buttons=document.querySelectorAll('#librariesModal button');
+  syncingLibrary=libraryBusy=true;
+  buttons.forEach(b=>b.disabled=true);
+  try {
+    status.textContent='Scanning…';
+    const result=await syncLibraryFiles(library,suffix,text=>{ status.textContent=text; });
+    status.textContent=result.updated+' updated · '+result.skipped+' skipped'+(result.failed ? ' · '+result.failed+' failed' : '');
+    if (result.updated) refreshVisibleTranscripts();
+  } catch(e) {
+    status.textContent='Scan failed. Check folder access.';
+    console.warn('Library sync',e);
+  } finally {
+    buttons.forEach(b=>b.disabled=false);
+    syncingLibrary=libraryBusy=false;
+  }
+}
+
+async function syncLibraryFiles(library,suffix,progress) {
+  const folders=[], keys=new Set(), tracks=new Map();
+  for (const folder of [...library.folders,...library.favorites]) {
+    if (!folder || folder.ref===welcomeFolder) continue;
+    const key=folderKey(folder.ref);
+    if (keys.has(key)) continue;
+    if (!isNative) {
+      let duplicate=false;
+      for (const prev of folders) {
+        if (prev.name===folder.name && await sameFolder(prev,folder)) { duplicate=true; break; }
+      }
+      if (duplicate) continue;
+    }
+    keys.add(key);
+    folders.push({ref:folder.ref,name:folder.name,texts:new Map(),wavs:new Set()});
+  }
+  // Finish all directory scans before the first write. A missing folder might hold the newest copy.
+  for (const [i,folder] of folders.entries()) {
+    progress('Scanning '+(i+1)+' / '+folders.length);
+    if (!await FS.requestPermission(folder.ref)) throw Error('Folder access required');
+    const files=await FS.listAudioFiles(folder.ref,true,true);
+    for (const file of files) {
+      const stem=file.name.slice(0,-4);
+      if (/\.wav$/i.test(file.name)) folder.wavs.add(stem);
+      if (/\.txt$/i.test(file.name)) folder.texts.set(stem,folder.texts.has(stem) ? null : file);
+    }
+    for (const stem of folder.wavs) {
+      if (!tracks.has(stem)) tracks.set(stem,[]);
+      tracks.get(stem).push(folder);
+    }
+  }
+  const result={updated:0, skipped:0, failed:0};
+  const groups=[...tracks].filter(([,dirs])=>dirs.length>1);
+  let lastUpdate=0;
+  for (const [i,[stem,dirs]] of groups.entries()) {
+    if (!i || performance.now()-lastUpdate>120) {
+      progress('Syncing '+(i+1)+' / '+groups.length);
+      lastUpdate=performance.now();
+      await new Promise(resolve=>setTimeout(resolve,0));
+    }
+    for (const text of suffix ? [stem,stem+'_'+suffix] : [stem]) {
+      // A_JA.txt can also be the original for A_JA.wav. Do not guess when both tracks coexist.
+      const tag='_'+suffix;
+      if (suffix && text.endsWith(tag) && dirs.some(d=>d.wavs.has(text) && d.wavs.has(text.slice(0,-tag.length)))) {
+        result.skipped++;
+        continue;
+      }
+      try { await syncTextCopies(dirs,text,result); }
+      catch (e) { result.failed++; console.warn('Cannot read TXT group',text,e); }
+    }
+  }
+  return result;
+}
+
+async function syncTextCopies(dirs,stem,result) {
+  const copies=[],missing=[];
+  for (const dir of dirs) {
+    const file=dir.texts.get(stem);
+    if (file===null) { result.skipped++; return; }
+    if (!file) { missing.push({dir}); continue; }
+    const snapshot=isNative ? null : await file.ref.getFile();
+    const time=Number(isNative ? file.modified : snapshot.lastModified);
+    const data=snapshot ? await snapshot.arrayBuffer() : await FS.readFileBuffer(file.ref);
+    copies.push({dir,file,time,data});
+  }
+  if (!copies.length) return;
+  const source=copies.reduce((a,b)=>b.time>0 && (!(a.time>0) || b.time>a.time) ? b : a);
+  const writes=missing;
+  for (const copy of copies) {
+    if (copy===source || sameTextBytes(source.data,copy.data)) continue;
+    if (!(copy.time>0) || !(source.time>copy.time)) { result.skipped++; return; }
+    writes.push(copy);
+  }
+  for (const target of writes) {
+    try {
+      await writeTextCopy(target,stem+'.txt',source.data);
+      result.updated++;
+    } catch(e) { result.failed++; console.warn('Cannot update TXT',stem,e); }
+  }
+}
+
+async function writeTextCopy({dir,file,time,data},name,bytes) {
+  const ref=dir.ref;
+  if (file) name=file.name;
+  if (isNative) {
+    await SafPlugin.writeSyncedText({dirUri:ref,fileName:name,data:arrayBufferToBase64(bytes),
+      ...(file ? {targetUri:file.ref,modified:time,expected:arrayBufferToBase64(data)} : {})});
+    return;
+  }
+  const current=await FS.findFile(ref,name);
+  if (!!current!==!!file) throw Error('TXT changed during sync');
+  if (file) {
+    const now=await current.ref.getFile();
+    if (now.lastModified!==time || !sameTextBytes(await now.arrayBuffer(),data)) throw Error('TXT changed during sync');
+  }
+  const handle=current?.ref || await ref.getFileHandle(name,{create:true});
+  let writer;
+  try {
+    writer=await handle.createWritable();
+    await writer.write(bytes);
+    await writer.close();
+  } catch(e) {
+    if (writer) await writer.abort().catch(()=>{});
+    if (!file && (await handle.getFile()).size===0) await ref.removeEntry(name);
+    throw e;
+  }
+}
+
+async function removeFavoriteTranscript(folder, name, suffix) {
+  const file = await TranscriptCache.find(folder.ref, name, suffix);
+  if (!file) return;
+  try {
+    await FS.deleteFile(folder.ref, file.name, file.ref);
+  } finally {
+    TranscriptCache.invalidate(folder.ref);
+  }
+}
+async function syncTranscript(source, target, name, suffix) {
+  const src = await readIndexedTranscript(source.ref,name,null,suffix);
+  if (!src.file) {
+    const dst = await TranscriptCache.find(target.ref,name,suffix);
+    if (dst) await FS.deleteFile(target.ref, dst.name, dst.ref);
+    return dst ? 'removed' : 'unchanged';
+  }
+  const dst = await readIndexedTranscript(target.ref,name,null,suffix);
+  if (dst.file && sameTextBytes(src.data,dst.data)) return 'unchanged';
+  TranscriptCache.invalidate(target.ref);
+  try {
+    await FS.writeFile(target.ref, dst.file ? dst.file.name : transcriptName(name,suffix), src.data);
+  } finally {
+    TranscriptCache.invalidate(target.ref);
+  }
+  return 'updated';
+}
+let favoriteBusy = false, favoriteQueue = Promise.resolve();
+const favoritePending = new Set();
+// Favorite toggles run one at a time, in the order they were pressed (never dropped).
+// Each press keeps its own folder/file, so it still acts on the right track after playback moves on.
+function toggleFavoriteFile(index, folder, fileEntry) {
+  const job = {index, folder, fileEntry, fav:favState.folders[index-1], suffix:translationSuffix()};
+  favoritePending.add(job);
+  favoriteBusy = true;
+  updateFavButtonStates();
+  const run = favoriteQueue.then(() => toggleFavoriteFileNow(job)).finally(() => {
+    favoritePending.delete(job);
+    favoriteBusy = favoritePending.size > 0;
+    updateFavButtonStates();
+  });
+  favoriteQueue = run.catch(() => {});
+  return run;
+}
+async function toggleFavoriteFileNow({index, folder, fileEntry, fav, suffix}) {
+  const fi = index - 1;
+  if (!fav || favState.folders[fi] !== fav) return;
+  console.time('toggleFavoriteFile');
+  try {
+    const matchIdx = await folderIndex(fav);
+    const existing = await FS.findFile(fav.ref,fileEntry.name);
+    const suffixes = suffix ? ['',suffix] : [''];
+    if (existing) {
+      await FS.deleteFile(fav.ref, existing.name, existing.ref);
+      for (const part of suffixes) {
+        try { await removeFavoriteTranscript(fav, fileEntry.name, part); } catch (e) { toast('TXT delete failed: ' + e.message, 'warning'); }
+      }
+      if (matchIdx>=0) {
+        const files=state.folders[matchIdx].files;
+        const i=files.findIndex(f=>f.name===fileEntry.name);
+        if (i>=0) files.splice(i,1);
+      }
+      toast('Removed from favorite folder ' + index, 'fav' + index);
+    } else {
+      const data = await FS.readFileBuffer(fileEntry.ref);
+      const saved=await FS.writeFile(fav.ref, fileEntry.name, data);
+      for (const part of suffixes) {
+        try { await syncTranscript(folder, fav, fileEntry.name, part); } catch (e) { toast('TXT sync failed: ' + e.message, 'warning'); }
+      }
+      if (matchIdx>=0) {
+        const files=state.folders[matchIdx].files;
+        if (!files.some(f=>f.name===fileEntry.name)) files.push({ref:saved.ref,name:saved.name||fileEntry.name});
+        files.sort((a,b)=>NAME_COLLATOR.compare(a.name, b.name));
+      }
+      toast('Added to favorite folder ' + index, 'fav' + index);
+    }
+    if (favState.folders[fi] === fav) FavCache.set(fi,fileEntry.name,!existing);
+    if (matchIdx>=0) {
+      const target = state.folders[matchIdx];
+      FileCache.save(target.name,target.files);
+      renderFolders();
+      if (matchIdx===state.activeFolderIdx) renderTracks();
+    }
+    refreshVisibleTranscripts();
+  } catch (e) { toast('Operation failed: ' + e.message, 'error'); }
+  finally { console.timeEnd('toggleFavoriteFile'); }
+}
+function refreshVisibleTranscripts() {
+  if (transcriptState.modes.original || transcriptState.modes.translation) void renderTranscript();
+}
+
 async function setFavFolder(index) {
   try {
     const {ref,name} = await FS.pickDirectory();
     favState.folders[index] = {ref,name}; await saveFavFolders();
-    FavCache.invalidate(index);
-    FavCache.refresh(index).then(() => updateFavButtonStates());
+    await FS.saveFolder(ref, name);
+    FavCache.replace(index, []);
+    void FavCache.refresh(index);
     renderFavFolders();
     toast(`Favorite folder ${index+1} set: ${name}`, 'success');
   } catch(e) { if (e.name==='AbortError'||e.message==='cancelled') return; toast('Failed to set: '+e.message,'error'); }
 }
-async function clearFavFolder(index, e) {
-  e?.stopPropagation(); favState.folders[index]=null; FavCache._data[index]=new Set(); FavCache._loaded[index]=true;
-  await saveFavFolders(); renderFavFolders(); updateFavButtonStates(); toast(`Cleared favorite folder ${index+1}`,'success');
+function clearFavFolder(index, e) {
+  e.stopPropagation();
+  const modal = document.getElementById('clearFavoriteModal');
+  modal.dataset.index = index;
+  document.getElementById('clearFavoriteTitle').textContent = 'Clear favorite ' + (index+1) + '?';
+  modal.classList.add('show');
+  modal.querySelector('button').focus();
+}
+function closeClearFavorite() {
+  document.getElementById('clearFavoriteModal').classList.remove('show');
+}
+async function confirmClearFavorite() {
+  const index = Number(document.getElementById('clearFavoriteModal').dataset.index);
+  closeClearFavorite();
+  const previous = favState.folders[index];
+  favState.folders[index] = null;
+  try { await saveFavFolders(); }
+  catch (e) { favState.folders[index] = previous; toast('Cannot clear favorite: ' + e.message,'error'); return; }
+  FavCache.replace(index, []);
+  AppStorage.removeItem('favc_' + index);
+  renderFavFolders();
 }
 async function doFavorite(index) {
-  const folder=state.folders[state.activeFolderIdx];
-  if (!folder||state.activeTrackIdx<0) { toast('Please select an audio file first','warning'); return; }
-  const fav=favState.folders[index-1];
-  if (!fav) { toast(`Please set favorite folder ${index} in the sidebar first`,'warning'); return; }
-  const fileEntry=folder.files[state.activeTrackIdx]; const fi=index-1;
-  try {
-    const matchIdx = state.folders.findIndex(f => f.name === fav.name);
-
-    if (FavCache.has(fi, fileEntry.name)) {
-      const favFiles=await FS.listWavFiles(fav.ref); const ex=favFiles.find(f=>f.name===fileEntry.name);
-      if (ex) await FS.deleteFile(fav.ref, ex.name, ex.ref);
-      FavCache.remove(fi, fileEntry.name);
-      if (matchIdx >= 0) {
-        const mf = state.folders[matchIdx];
-        const ri = mf.files.findIndex(f => f.name === fileEntry.name);
-        if (ri >= 0) { mf.files.splice(ri,1); syncFolderCache(matchIdx); if (matchIdx===state.activeFolderIdx) renderTracks(); }
-      }
-      toast(`Removed from favorite folder ${index}`, `fav${index}`);
-    } else {
-      const buf=await FS.readFileBuffer(fileEntry.ref);
-      const r = await FS.writeFile(fav.ref, fileEntry.name, buf);
-      FavCache.add(fi, fileEntry.name);
-      if (matchIdx >= 0) {
-        const mf = state.folders[matchIdx];
-        if (!mf.files.some(f=>f.name===fileEntry.name)) {
-          mf.files.push({ref:r.ref, name:r.name||fileEntry.name});
-          mf.files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
-          syncFolderCache(matchIdx);
-          if (matchIdx===state.activeFolderIdx) renderTracks();
-        }
-      }
-      toast(`Added to favorite folder ${index}`, `fav${index}`);
-    }
-    updateFavButtonStates();
-  } catch(e) { toast('Operation failed: '+e.message,'error'); }
+  if (syncingLibrary) return;
+  const {folder, file} = playerContext();
+  if (!folder || !file) {
+    if (!challenge.active) toast('Please select an audio file first','warning');
+    return;
+  }
+  if (!favState.folders[index-1]) { toast('Please set favorite folder '+index+' in the sidebar first','warning'); return; }
+  await toggleFavoriteFile(index, folder, file);
 }
+
 function updateFavButtonStates() {
-  const folder=state.folders[state.activeFolderIdx];
-  const fe=folder&&state.activeTrackIdx>=0?folder.files[state.activeTrackIdx]:null;
+  const {file} = playerContext();
   for (let i=0;i<4;i++) {
-    const btn=document.querySelector(`.fav-btn.fav-${i+1}`); if(!btn) continue;
-    btn.classList.toggle('favorited', !!(favState.folders[i]&&fe&&FavCache.has(i,fe.name)));
+    const button=document.querySelector('.fav-btn.fav-'+(i+1));
+    const fav=favState.folders[i];
+    let active=!!(fav && file && FavCache.has(i,file.name));
+    for (const job of favoritePending) {
+      if (job.index===i+1 && job.fav===fav && job.fileEntry.name===file?.name) active=!active;
+    }
+    if (button) button.classList.toggle('favorited',active);
   }
 }
 
-setInterval(updateFavButtonStates, 201);
-
 async function saveFavFolders() {
-  if (isNative) { localStorage.setItem('favFolders',JSON.stringify(favState.folders.map(f=>f?{uri:f.ref,name:f.name}:null))); }
-  else { for(let i=0;i<4;i++){if(favState.folders[i]) await idbSaveFavFolder(i,favState.folders[i].ref,favState.folders[i].name); else await idbRemoveFavFolder(i);} }
+  const updated = {...currentLibrary, favorites:favState.folders.slice()};
+  await LibraryStore.put(updated);
+  currentLibrary = updated;
 }
 async function loadFavFolders() {
-  try {
-    if (isNative) {
-      const s=localStorage.getItem('favFolders'); if(s){const d=JSON.parse(s); for(let i=0;i<4;i++) if(d[i]) favState.folders[i]={ref:d[i].uri,name:d[i].name};}
-    } else {
-      const saved=await idbGetAllFavFolders();
-      for(const it of saved){if(it.index>=0&&it.index<4){try{if(await FS.requestPermission(it.handle)) favState.folders[it.index]={ref:it.handle,name:it.name};}catch(e){}}}
-    }
-    renderFavFolders();
-    for(let i=0;i<4;i++) FavCache.loadFromDisk(i);
-    updateFavButtonStates();
-    for(let i=0;i<4;i++) if(favState.folders[i]) FavCache.refresh(i).then(()=>updateFavButtonStates()).catch(()=>{});
-  } catch(e) { console.warn('Load fav error',e); }
+  favState.folders = currentLibrary.favorites.slice();
+  renderFavFolders();
+  for (let i=0;i<4;i++) {
+    FavCache.loadFromDisk(i);
+    if (favState.folders[i]) setTimeout(() => FavCache.refresh(i), 1500);
+  }
+  updateFavButtonStates();
 }
 function renderFavFolders() {
   document.getElementById('favFolderList').innerHTML = favState.folders.map((f,i) => `
-    <div class="fav-folder-item" data-fav="${i+1}" onclick="setFavFolder(${i})" title="${f?f.name:'Click to set folder'}">
+    <div class="fav-folder-item" data-fav="${i+1}" onclick="setFavFolder(${i})" aria-label="Set favorite folder ${i+1}">
       <span class="fav-badge">${i+1}</span>
       <span class="fav-name ${f?'':'empty'}">${f?esc(f.name):'Not set'}</span>
-      ${f?`<button class="fav-clear" onclick="clearFavFolder(${i},event)" title="Clear">✕</button>`:''}
+      ${f?`<button class="fav-clear" onclick="clearFavFolder(${i},event)" aria-label="Clear">✕</button>`:''}
     </div>
   `).join('');
 }
@@ -694,12 +1659,12 @@ function renderFavFolders() {
 async function addFolder() {
   try {
     const {ref,name} = await FS.pickDirectory();
-    if (state.folders.some(f=>f.name===name&&(isNative?f.ref===ref:true))) { toast('This folder is already added','warning'); return; }
+    if (await folderIndex({ref}) >= 0) { toast('This folder is already added','warning'); return; }
     const files = await FS.listWavFiles(ref);
     FileCache.save(name, files);
     const folder = {ref,name,files,dbId:null};
+    await FS.saveFolder(ref,name);
     state.folders.push(folder);
-    try { const id=await FS.saveFolder(ref,name); if(id!=null) folder.dbId=id; } catch(e){}
     renderFolders(); selectFolder(state.folders.length-1);
     toast(`Added "${name}" - ${files.length} WAV files`,'success');
   } catch(e) { if(e.message==='cancelled'||e.name==='AbortError') return; toast('Cannot open folder: '+e.message,'error'); }
@@ -725,6 +1690,13 @@ async function initSavedFolders() {
       }
       state.folders.push(folder);
     }
+    // Keep an existing dedicated startup WAV in place when upgrading an older library.
+    const firstFiles = state.folders[0]?.files;
+    const hasStarter = firstFiles?.length === 1 && /^silence_1min(?:_[\d.]+)?\.wav$/i.test(firstFiles[0].name);
+    if (isNative && !hasStarter && !AppStorage.getItem('welcomeHidden')) {
+      try { state.folders.unshift(await welcomeFolder.start()); }
+      catch (e) { console.warn('Cannot load starter audio', e); }
+    }
     renderFolders();
     if (state.folders.length > 0) {
       selectFolder(0);
@@ -737,6 +1709,7 @@ async function initSavedFolders() {
 
 async function bgRefreshFolder(idx) {
   const folder = state.folders[idx]; if(!folder) return;
+  TranscriptCache.invalidate(folder.ref);
   try {
     if (!isNative) { const ok=await FS.requestPermission(folder.ref); if(!ok) return; }
     const fresh = await FS.listWavFiles(folder.ref);
@@ -746,15 +1719,16 @@ async function bgRefreshFolder(idx) {
     if (oldNames === newNames) {
       const freshMap = new Map(fresh.map(f => [f.name, f.ref]));
       for (const f of folder.files) { const r = freshMap.get(f.name); if (r) f.ref = r; }
-      FileCache.save(folder.name, folder.files);
+      syncFolderCache(idx);
     } else {
       const playingName = (state.activeFolderIdx === idx && state.activeTrackIdx >= 0)
         ? folder.files[state.activeTrackIdx]?.name : null;
       folder.files = fresh;
-      FileCache.save(folder.name, fresh);
+      syncFolderCache(idx);
       if (playingName && state.activeFolderIdx === idx) {
         const ni = fresh.findIndex(f => f.name === playingName);
         if (ni >= 0) state.activeTrackIdx = ni;
+
       }
       if (state.activeFolderIdx === idx) renderTracks();
       renderFolders();
@@ -768,6 +1742,7 @@ async function manualRefreshFolder(idx, e) {
   if (btn) btn.classList.add('spinning');
   await bgRefreshFolder(idx);
   if (btn) setTimeout(()=>btn.classList.remove('spinning'), 300);
+  refreshVisibleTranscripts();
   const f=state.folders[idx]; if(f) toast(`Refreshed "${f.name}" - ${f.files.length} files`,'success');
 }
 
@@ -803,71 +1778,168 @@ function confirmRemoveFolder() {
 // Actually perform the deletion (moved verbatim from the old removeFolder; toast in English, plus a null guard)
 async function performRemoveFolder(idx) {
   const folder = state.folders[idx];
-  if (!folder) return;
-  FileCache.remove(folder.name);
-  try { if(isNative) await FS.removeFolder(folder.ref); else if(folder.dbId) await idbRemoveFolder(folder.dbId); } catch(e){}
+  if (!folder || state.opBusy) return;
+  if (folder.ref !== welcomeFolder) FileCache.remove(folder.name);
+  try { await FS.removeFolder(folder.ref); } catch(e){ toast('Cannot remove folder: '+e.message,'error'); return; }
+  // Removing Practice must never redirect a pending undo to the user's first real folder.
+  state.undoStack = state.undoStack.filter(op => op.folderIdx !== idx);
+  for (const op of state.undoStack) if (op.folderIdx > idx) op.folderIdx--;
   if(state.activeFolderIdx===idx){stopPlayback();state.activeFolderIdx=-1;state.activeTrackIdx=-1;} else if(state.activeFolderIdx>idx) state.activeFolderIdx--;
   state.folders.splice(idx,1); renderFolders(); renderTracks(); toast(`Removed "${folder.name}"`,'success');
 }
 
 function selectFolder(idx) {
+  if (state.opBusy) return;
   state.activeFolderIdx=idx; state.activeTrackIdx=-1; resetShuffle(); renderFolders(); renderTracks();
+  updateFavButtonStates();
   const sb=document.getElementById('sidebar'); if(sb.classList.contains('open')) toggleSidebar();
 }
-function syncFolderCache(idx) { const f=state.folders[idx]; if(f) FileCache.save(f.name,f.files); }
+function syncFolderCache(idx) {
+  const f=state.folders[idx];
+  if (!f || f.ref===welcomeFolder) return;
+  FileCache.save(f.name,f.files);
+  // Reuse this scan after a manual refresh or a WAV edit, including changes made outside the app.
+  favState.folders.forEach((fav,i)=>{
+    if (!fav) return;
+    const update=()=>FavCache.replace(i,f.files.map(file=>file.name));
+    if (folderKey(fav.ref)===folderKey(f.ref)) update();
+    else if (!isNative) {
+      const version=FavCache._version[i];
+      sameFolder(fav,f).then(match=>{
+        if (match && favState.folders[i]===fav && version===FavCache._version[i]) update();
+      }).catch(e=>console.warn('Cannot compare folders',e));
+    }
+  });
+}
 
 // ═══════════════════════════════════════════════════════
 //  Playback
 // ═══════════════════════════════════════════════════════
+function playerScope() { return challenge.active ? 'challenge' : 'normal'; }
+function playerContext(scope = playerScope()) {
+  const folder = scope === 'challenge' ? challenge.tracks[challenge.pos]?.folder : state.folders[state.activeFolderIdx];
+  const tracks = scope === 'challenge' ? challenge.tracks : (folder?.files || []);
+  const index = scope === 'challenge' ? challenge.pos : state.activeTrackIdx;
+  return {scope, folder, tracks, index, file:tracks[index]};
+}
+function mountPlayer() {
+  const player = document.getElementById('sharedPlayer');
+  player.dataset.mode = playerScope();
+  if (challenge.active) document.getElementById('challengePlayerHost').appendChild(player);
+  else document.getElementById('playerHome').after(player);
+  updatePlayerInfo(); updatePlayBtn(); updateFavButtonStates();
+  void renderTranscript();
+}
+function updatePlayerInfo() {
+  const {folder, file} = playerContext();
+  document.getElementById('playerTitle').textContent = file ? file.name.replace(/\.wav$/i,'') : 'No audio selected';
+  document.getElementById('playerFolder').textContent = folder?.name || '';
+}
 async function playTrack(idx) {
-  const folder=state.folders[state.activeFolderIdx];
-  if(!folder||idx<0||idx>=folder.files.length) return;
-  state.activeTrackIdx=idx;
-  repeatState.count=0;
-  const fe=folder.files[idx];
-  if(!fe.ref){ await bgRefreshFolder(state.activeFolderIdx); const r=state.folders[state.activeFolderIdx]?.files[idx]; if(!r||!r.ref){toast('File unavailable','error');return;} fe.ref=r.ref;}
+  const context = playerContext();
+  if (idx<0 || idx>=context.tracks.length) return;
+  const fe = context.tracks[idx];
+  const folder = context.scope === 'challenge' ? fe.folder : context.folder;
+  if (context.scope === 'challenge') {
+    chAccumulateTime();
+    challenge.pos = idx;
+    challenge.visited.add(fe.name);
+  } else {
+    state.activeTrackIdx = idx;
+    repeatState.count = 0;
+  }
+  const request = ++playbackRequest;
+  updateFavButtonStates();
+  setTranscriptTrack(folder, fe);
+  if (context.scope === 'normal' && !fe.ref) {
+    await bgRefreshFolder(state.activeFolderIdx);
+    const refreshed = state.folders[state.activeFolderIdx]?.files[idx];
+    if (!refreshed?.ref) { toast('File unavailable','error'); return; }
+    fe.ref = refreshed.ref;
+  }
   try {
-    if(currentObjectUrl&&!isNative) URL.revokeObjectURL(currentObjectUrl);
-    const url=await FS.getPlaybackUrl(fe.ref); currentObjectUrl=url; audio.src=url; audio.play();
-    state.isPlaying=true; updatePlayBtn(); renderTracks();
-    const title=fe.name.replace(/\.wav$/i,'');
-    document.getElementById('playerTitle').textContent=title;
-    document.getElementById('playerFolder').textContent=folder.name;
-    updateMediaSession(title,folder.name); updateFavButtonStates();
-    if(_pbReady){savePlaybackState();} startPbSave();
+    if(currentObjectUrl?.startsWith('blob:')) URL.revokeObjectURL(currentObjectUrl);
+    const url=await FS.getPlaybackUrl(fe.ref);
+    if (request !== playbackRequest) { if (url.startsWith('blob:')) URL.revokeObjectURL(url); return; }
+    currentObjectUrl=url;
+    audio.src=url; audio.loop=context.scope === 'challenge';
+    audio.play().catch(e => {
+      if (request !== playbackRequest || e.name === 'AbortError') return;
+      syncPlayingState();
+      toast('Cannot play: ' + e.message,'error');
+    });
+    state.isPlaying=true;
+    if (context.scope === 'challenge') challenge.timerStart = performance.now();
+    updatePlayBtn(); renderTracks(); updatePlayerInfo();
+    updateMediaSession(fe.name.replace(/\.wav$/i,''),context.scope === 'challenge' ? 'Challenge Mode' : folder.name);
+    if (context.scope === 'normal') {
+      if(_pbReady) savePlaybackState();
+      startPbSave();
+    }
   } catch(e) { toast('Cannot play: '+e.message,'error'); }
 }
 function togglePlay() {
-  if(!audio.src||audio.src===''){if(state.activeFolderIdx>=0){const f=state.folders[state.activeFolderIdx];if(f.files.length>0){if(state.shuffleOn){resetShuffle();playTrack(state.shuffleOrder[0]);}else playTrack(0);}} return;}
-  if(state.isPlaying){audio.pause();state.isPlaying=false;if(_pbReady)savePlaybackState();stopPbSave();} else{audio.play();state.isPlaying=true;startPbSave();} updatePlayBtn();
+  if (!challenge.active && !audio.src) {
+    const {tracks} = playerContext();
+    if (tracks.length) {
+      if (state.shuffleOn) { resetShuffle(); playTrack(state.shuffleOrder[0]); }
+      else playTrack(0);
+    }
+    return;
+  }
+  const playing = state.isPlaying;
+  if (playing) audio.pause(); else audio.play();
+  state.isPlaying = !playing;
+  if (!challenge.active) {
+    if (playing) { if(_pbReady)savePlaybackState(); stopPbSave(); }
+    else startPbSave();
+  }
+  updatePlayBtn();
 }
 function stopPlayback() {
-  audio.pause();audio.currentTime=0; if(currentObjectUrl&&!isNative) URL.revokeObjectURL(currentObjectUrl);
-  currentObjectUrl=null;audio.src='';state.isPlaying=false;state.activeTrackIdx=-1;updatePlayBtn();
+  playbackRequest++;
+  setTranscriptTrack(null, null);
+  audio.pause();audio.currentTime=0; if(currentObjectUrl?.startsWith('blob:')) URL.revokeObjectURL(currentObjectUrl);
+  currentObjectUrl=null;audio.src='';state.isPlaying=false;state.activeTrackIdx=-1;updatePlayBtn();updateFavButtonStates();
   document.getElementById('playerTitle').textContent='No audio selected';document.getElementById('playerFolder').textContent='';
   document.getElementById('progressFill').style.width='0%';document.getElementById('timeCurrent').textContent='0:00';document.getElementById('timeTotal').textContent='0:00';
 }
-function nextTrack() {
-  const f=state.folders[state.activeFolderIdx]; if(!f) return;
-  if(state.shuffleOn){state.shufflePos++;if(state.shufflePos>=state.shuffleOrder.length){if(state.loopMode==='all'||state.loopMode==='one'){state.shufflePos=0;}else{stopPlayback();return;}} playTrack(state.shuffleOrder[state.shufflePos]);}
-  else{let n=state.activeTrackIdx+1;if(n>=f.files.length){if(state.loopMode==='all'||state.loopMode==='one')n=0;else{stopPlayback();return;}} playTrack(n);}
-}
-function prevTrack() {
-  const f=state.folders[state.activeFolderIdx]; if(!f) return;
-  if(audio.currentTime>17){audio.currentTime=0;return;}
-  if(state.shuffleOn){state.shufflePos--;if(state.shufflePos<0)state.shufflePos=(state.loopMode==='all'||state.loopMode==='one')?state.shuffleOrder.length-1:0;playTrack(state.shuffleOrder[state.shufflePos]);}
-  else{let p=state.activeTrackIdx-1;if(p<0)p=(state.loopMode==='all'||state.loopMode==='one')?f.files.length-1:0;playTrack(p);}
+function nextTrack() { return navigateTrack(1); }
+function prevTrack() { return navigateTrack(-1); }
+function navigateTrack(direction, fromNotification = false) {
+  const {tracks, index} = playerContext();
+  if (challenge.active) {
+    if (direction > 0 && index >= tracks.length-1) return finishChallenge();
+    return playTrack(Math.max(0, index + direction));
+  }
+  if (!state.folders[state.activeFolderIdx]) return;
+  if (!fromNotification && direction < 0 && audio.currentTime > 1e100) { audio.currentTime=0; return; }
+  const wraps = state.loopMode==='all' || state.loopMode==='one';
+  if (state.shuffleOn) {
+    state.shufflePos += direction;
+    if (state.shufflePos >= state.shuffleOrder.length) {
+      if (!wraps) { stopPlayback(); return; }
+      state.shufflePos = 0;
+    } else if (state.shufflePos < 0) state.shufflePos = wraps ? state.shuffleOrder.length-1 : 0;
+    return playTrack(state.shuffleOrder[state.shufflePos]);
+  }
+  let next = index + direction;
+  if (next >= tracks.length) {
+    if (!wraps) { stopPlayback(); return; }
+    next = 0;
+  } else if (next < 0) next = wraps ? tracks.length-1 : 0;
+  return playTrack(next);
 }
 function cycleLoopMode(){const m=['none','all','one'];state.loopMode=m[(m.indexOf(state.loopMode)+1)%3];updateLoopBtn();toast({none:'Loop off',all:'Loop all',one:'Loop one'}[state.loopMode],'success');}
 function togglePlayMode(mode){if(mode==='shuffle'){state.shuffleOn=!state.shuffleOn;if(state.shuffleOn)resetShuffle();updateShuffleBtn();toast(state.shuffleOn?'Shuffle on':'Shuffle off','success');}}
 function resetShuffle(){const f=state.folders[state.activeFolderIdx];if(!f)return;state.shuffleOrder=[...Array(f.files.length).keys()];for(let i=state.shuffleOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.shuffleOrder[i],state.shuffleOrder[j]]=[state.shuffleOrder[j],state.shuffleOrder[i]];}state.shufflePos=-1;}
 
 // ── Playback State Persistence ──
-function savePlaybackState(){try{if(state.activeFolderIdx<0||state.activeTrackIdx<0)return;const f=state.folders[state.activeFolderIdx];if(!f)return;const fe=f.files[state.activeTrackIdx];if(!fe)return;const d={folderName:f.name,trackName:fe.name,position:audio.currentTime||0,shuffleOn:state.shuffleOn,shuffleOrder:state.shuffleOrder,shufflePos:state.shufflePos,loopMode:repeatState.mode};localStorage.setItem('pb_state',JSON.stringify(d));}catch(e){}}
+function savePlaybackState(){try{if(state.activeFolderIdx<0||state.activeTrackIdx<0)return;const f=state.folders[state.activeFolderIdx];if(!f||f.ref===welcomeFolder)return;const fe=f.files[state.activeTrackIdx];if(!fe)return;const d={folderName:f.name,trackName:fe.name,position:audio.currentTime||0,shuffleOn:state.shuffleOn,shuffleOrder:state.shuffleOrder,shufflePos:state.shufflePos,loopMode:repeatState.mode};AppStorage.setItem('pb_state',JSON.stringify(d));}catch(e){}}
 let _pbSaveTimer=null,_pbReady=false;setTimeout(()=>{_pbReady=true;},20000);function startPbSave(){stopPbSave();_pbSaveTimer=setInterval(()=>{if(_pbReady)savePlaybackState();},5000);}function stopPbSave(){if(_pbSaveTimer){clearInterval(_pbSaveTimer);_pbSaveTimer=null;}}
-async function restorePlayback(){try{const raw=localStorage.getItem('pb_state');if(!raw){toast('No playback to restore','warning');return;}const d=JSON.parse(raw);const fi=state.folders.findIndex(f=>f.name===d.folderName);if(fi<0){toast('Folder not found: '+d.folderName,'warning');return;}stopPlayback();state.activeFolderIdx=fi;renderFolders();renderTracks();const folder=state.folders[fi];const ti=folder.files.findIndex(f=>f.name===d.trackName);if(ti<0){toast('File not found: '+d.trackName,'warning');return;}state.loopMode='one';repeatState.mode=d.loopMode||'inf';updateRepeatBtn();if(d.shuffleOn&&d.shuffleOrder){state.shuffleOn=true;state.shuffleOrder=d.shuffleOrder;state.shufflePos=d.shufflePos;}else{state.shuffleOn=false;}updateShuffleBtn();if(d.position>0){audio.addEventListener('canplay',function _seek(){audio.currentTime=d.position;audio.removeEventListener('canplay',_seek);},{once:true});}await playTrack(ti);toast('Playback restored','success');}catch(e){toast('Restore failed: '+e.message,'error');}}
+async function restorePlayback(){if(state.opBusy)return;try{const raw=AppStorage.getItem('pb_state');if(!raw){toast('No playback to restore','warning');return;}const d=JSON.parse(raw);const fi=state.folders.findIndex(f=>f.ref!==welcomeFolder && f.name===d.folderName);if(fi<0){toast('Folder not found: '+d.folderName,'warning');return;}stopPlayback();state.activeFolderIdx=fi;renderFolders();renderTracks();const folder=state.folders[fi];const ti=folder.files.findIndex(f=>f.name===d.trackName);if(ti<0){toast('File not found: '+d.trackName,'warning');return;}state.loopMode='one';repeatState.mode=d.loopMode||'inf';updateRepeatBtn();if(d.shuffleOn&&d.shuffleOrder){state.shuffleOn=true;state.shuffleOrder=d.shuffleOrder;state.shufflePos=d.shufflePos;}else{state.shuffleOn=false;}updateShuffleBtn();if(d.position>0){audio.addEventListener('canplay',function _seek(){audio.currentTime=d.position;audio.removeEventListener('canplay',_seek);},{once:true});}await playTrack(ti);toast('Playback restored','success');}catch(e){toast('Restore failed: '+e.message,'error');}}
 
-audio.addEventListener('timeupdate',()=>{if(isSeeking||!audio.duration)return;document.getElementById('progressFill').style.width=(audio.currentTime/audio.duration*100)+'%';document.getElementById('timeCurrent').textContent=fmtTime(audio.currentTime);});
+audio.addEventListener('timeupdate',()=>{if(isSeeking||!audio.duration)return;document.getElementById('progressFill').style.width=(audio.currentTime/audio.duration*100)+'%';document.getElementById('timeCurrent').textContent=fmtTime(audio.currentTime);if(challenge.active)document.getElementById('timeTotal').textContent=fmtTime(audio.duration);});
 audio.addEventListener('loadedmetadata',()=>{document.getElementById('timeTotal').textContent=fmtTime(audio.duration);});
 audio.addEventListener('ended',()=>{
   if(repeatState.mode==='inf'){ audio.currentTime=0; audio.play(); return; }
@@ -897,29 +1969,100 @@ const ws=Math.floor(sr*0.01);const msw=Math.ceil(minDurSec/0.01);const regs=[];l
 // ═══════════════════════════════════════════════════════
 //  Split / Merge / Delete / Undo
 // ═══════════════════════════════════════════════════════
-async function doSplit(){if(state.opBusy){toast('Working, please wait...','warning');return;}state.opBusy=true;try{const folder=state.folders[state.activeFolderIdx];if(!folder||state.activeTrackIdx<0){toast('Please select an audio file first','warning');return;}const idx=state.activeTrackIdx;const fe=folder.files[idx];toast('Analyzing silence regions...','success');try{const buf=await FS.readFileBuffer(fe.ref);const h=parseWavHeader(buf);const sil=detectSilence(buf,h,-40,state.silenceMinDur);if(sil.length===0){toast(`No silence ≥${state.silenceMinDur.toFixed(2)}s detected`,'warning');return;}const{numChannels:nc,sampleRate:sr,bitsPerSample:bps,dataOffset:dO,dataSize:dS}=h;const bpf=(bps/8)*nc;const total=dS/bpf;const sp=sil.map(s=>Math.floor((s.start+s.end)/2));const bd=[0,...sp,total];const bn=fe.name.replace(/\.wav$/i,'');stopPlayback();const nf=[];for(let i=0;i<bd.length-1;i++){const st=bd[i],en=bd[i+1];const ss=dO+st*bpf;const sl=(en-st)*bpf;const sd=buf.slice(ss,ss+sl);const nb=createWavBuffer(sd,nc,sr,bps);const nn=`${bn}_${i+1}.wav`;const r=await FS.writeFile(folder.ref,nn,nb);nf.push({ref:r.ref,name:r.name||nn});}state.undoStack.push({type:'split',folderIdx:state.activeFolderIdx,origName:fe.name,origRef:fe.ref,origData:buf.slice(0),origTrackIdx:idx,newFiles:nf.map(f=>({name:f.name,ref:f.ref}))});await FS.deleteFile(folder.ref,fe.name,fe.ref);folder.files.splice(idx,1,...nf);syncFolderCache(state.activeFolderIdx);renderTracks();playTrack(idx);toast(`Split into ${nf.length} segments`,'success');}catch(e){toast('Split failed: '+e.message,'error');console.error(e);}}finally{state.opBusy=false;}}
+function beginAudioEdit() {
+  // A library switch can be waiting for access when an edit shortcut arrives.
+  if (libraryBusy) return false;
+  if (state.opBusy) { toast('Working, please wait...','warning'); return false; }
+  state.opBusy = true;
+  return true;
+}
 
-async function doMerge(){if(state.opBusy){toast('Working, please wait...','warning');return;}state.opBusy=true;try{const folder=state.folders[state.activeFolderIdx];if(!folder||state.activeTrackIdx<0){toast('Please select an audio file first','warning');return;}if(state.activeTrackIdx>=folder.files.length-1){toast('No next file to merge','warning');return;}const idx=state.activeTrackIdx;const f1=folder.files[idx],f2=folder.files[idx+1];toast('Merging...','success');try{const b1=await FS.readFileBuffer(f1.ref);const b2=await FS.readFileBuffer(f2.ref);const h1=parseWavHeader(b1),h2=parseWavHeader(b2);const tc=Math.max(h1.numChannels,h2.numChannels);const tr=Math.max(h1.sampleRate,h2.sampleRate);const tb=Math.max(h1.bitsPerSample,h2.bitsPerSample);const p1=convertPcmData(b1,h1,tc,tr,tb);const p2=convertPcmData(b2,h2,tc,tr,tb);const cb=new Uint8Array(p1.byteLength+p2.byteLength);cb.set(new Uint8Array(p1),0);cb.set(new Uint8Array(p2),p1.byteLength);const mb=createWavBuffer(cb.buffer,tc,tr,tb);stopPlayback();state.undoStack.push({type:'merge',folderIdx:state.activeFolderIdx,trackIdx:idx,file1Name:f1.name,file1Ref:f1.ref,file1Data:b1.slice(0),file2Name:f2.name,file2Ref:f2.ref,file2Data:b2.slice(0)});await FS.deleteFile(folder.ref,f1.name,f1.ref);await FS.deleteFile(folder.ref,f2.name,f2.ref);const r=await FS.writeFile(folder.ref,f1.name,mb);folder.files.splice(idx,2,{ref:r.ref,name:r.name||f1.name});syncFolderCache(state.activeFolderIdx);renderTracks();playTrack(idx);const cv=(h1.numChannels!==h2.numChannels||h1.sampleRate!==h2.sampleRate||h1.bitsPerSample!==h2.bitsPerSample);toast(cv?`Merge complete (unified to ${tr}Hz/${tb}bit/${tc}ch)`:'Merge complete','success');}catch(e){toast('Merge failed: '+e.message,'error');console.error(e);}}finally{state.opBusy=false;}}
+async function doSplit(){if(!beginAudioEdit())return;try{const folder=state.folders[state.activeFolderIdx];if(!folder||state.activeTrackIdx<0){toast('Please select an audio file first','warning');return;}const idx=state.activeTrackIdx;const fe=folder.files[idx];toast('Analyzing silence regions...','success');try{const buf=await FS.readFileBuffer(fe.ref);const h=parseWavHeader(buf);const sil=detectSilence(buf,h,-40,state.silenceMinDur);if(sil.length===0){toast(`No silence ≥${state.silenceMinDur.toFixed(2)}s detected`,'warning');return;}const{numChannels:nc,sampleRate:sr,bitsPerSample:bps,dataOffset:dO,dataSize:dS}=h;const bpf=(bps/8)*nc;const total=dS/bpf;const sp=sil.map(s=>Math.floor((s.start+s.end)/2));const bd=[0,...sp,total];const bn=fe.name.replace(/\.wav$/i,'');stopPlayback();const nf=[];for(let i=0;i<bd.length-1;i++){const st=bd[i],en=bd[i+1];const ss=dO+st*bpf;const sl=(en-st)*bpf;const sd=buf.slice(ss,ss+sl);const nb=createWavBuffer(sd,nc,sr,bps);const nn=`${bn}_${i+1}.wav`;const r=await FS.writeFile(folder.ref,nn,nb);nf.push({ref:r.ref,name:r.name||nn});}state.undoStack.push({type:'split',folderIdx:state.activeFolderIdx,origName:fe.name,origRef:fe.ref,origData:buf.slice(0),origTrackIdx:idx,newFiles:nf.map(f=>({name:f.name,ref:f.ref}))});await FS.deleteFile(folder.ref,fe.name,fe.ref);folder.files.splice(idx,1,...nf);syncFolderCache(state.activeFolderIdx);renderTracks();playTrack(idx);toast(`Split into ${nf.length} segments`,'success');}catch(e){toast('Split failed: '+e.message,'error');console.error(e);}}finally{state.opBusy=false;}}
 
-async function doDelete(){if(state.opBusy){toast('Working, please wait...','warning');return;}state.opBusy=true;try{const folder=state.folders[state.activeFolderIdx];if(!folder||state.activeTrackIdx<0){toast('Please select an audio file first','warning');return;}const idx=state.activeTrackIdx;const fe=folder.files[idx];try{const d=await FS.readFileBuffer(fe.ref);stopPlayback();state.undoStack.push({type:'delete',folderIdx:state.activeFolderIdx,trackIdx:idx,fileName:fe.name,fileRef:fe.ref,fileData:d.slice(0)});await FS.deleteFile(folder.ref,fe.name,fe.ref);folder.files.splice(idx,1);syncFolderCache(state.activeFolderIdx);renderTracks();if(folder.files.length>0)playTrack(Math.min(idx,folder.files.length-1));toast(`Deleted "${fe.name}"`,'success');}catch(e){toast('Delete failed: '+e.message,'error');}}finally{state.opBusy=false;}}
+async function doMerge(){if(!beginAudioEdit())return;try{const folder=state.folders[state.activeFolderIdx];if(!folder||state.activeTrackIdx<0){toast('Please select an audio file first','warning');return;}if(state.activeTrackIdx>=folder.files.length-1){toast('No next file to merge','warning');return;}const idx=state.activeTrackIdx;const f1=folder.files[idx],f2=folder.files[idx+1];toast('Merging...','success');try{const b1=await FS.readFileBuffer(f1.ref);const b2=await FS.readFileBuffer(f2.ref);const h1=parseWavHeader(b1),h2=parseWavHeader(b2);const tc=Math.max(h1.numChannels,h2.numChannels);const tr=Math.max(h1.sampleRate,h2.sampleRate);const tb=Math.max(h1.bitsPerSample,h2.bitsPerSample);const p1=convertPcmData(b1,h1,tc,tr,tb);const p2=convertPcmData(b2,h2,tc,tr,tb);const cb=new Uint8Array(p1.byteLength+p2.byteLength);cb.set(new Uint8Array(p1),0);cb.set(new Uint8Array(p2),p1.byteLength);const mb=createWavBuffer(cb.buffer,tc,tr,tb);stopPlayback();state.undoStack.push({type:'merge',folderIdx:state.activeFolderIdx,trackIdx:idx,file1Name:f1.name,file1Ref:f1.ref,file1Data:b1.slice(0),file2Name:f2.name,file2Ref:f2.ref,file2Data:b2.slice(0)});await FS.deleteFile(folder.ref,f1.name,f1.ref);await FS.deleteFile(folder.ref,f2.name,f2.ref);const r=await FS.writeFile(folder.ref,f1.name,mb);folder.files.splice(idx,2,{ref:r.ref,name:r.name||f1.name});syncFolderCache(state.activeFolderIdx);renderTracks();playTrack(idx);const cv=(h1.numChannels!==h2.numChannels||h1.sampleRate!==h2.sampleRate||h1.bitsPerSample!==h2.bitsPerSample);toast(cv?`Merge complete (unified to ${tr}Hz/${tb}bit/${tc}ch)`:'Merge complete','success');}catch(e){toast('Merge failed: '+e.message,'error');console.error(e);}}finally{state.opBusy=false;}}
 
-async function doUndo(){if(state.opBusy){toast('Working, please wait...','warning');return;}state.opBusy=true;try{if(state.undoStack.length===0){toast('Nothing to undo','warning');return;}const a=state.undoStack.pop();const folder=state.folders[a.folderIdx];if(!folder){toast('Folder removed, cannot undo','error');return;}try{stopPlayback();if(a.type==='split'){for(const f of a.newFiles){try{await FS.deleteFile(folder.ref,f.name,f.ref);}catch(e){}}const r=await FS.writeFile(folder.ref,a.origName,a.origData);folder.files=folder.files.filter(f=>!a.newFiles.some(nf=>nf.name===f.name));folder.files.splice(a.origTrackIdx,0,{ref:r.ref,name:r.name||a.origName});syncFolderCache(a.folderIdx);renderTracks();playTrack(a.origTrackIdx);toast('Split undone','success');}else if(a.type==='merge'){const mf=folder.files[a.trackIdx];if(mf){try{await FS.deleteFile(folder.ref,mf.name,mf.ref);}catch(e){}}const r1=await FS.writeFile(folder.ref,a.file1Name,a.file1Data);const r2=await FS.writeFile(folder.ref,a.file2Name,a.file2Data);folder.files.splice(a.trackIdx,1,{ref:r1.ref,name:r1.name||a.file1Name},{ref:r2.ref,name:r2.name||a.file2Name});syncFolderCache(a.folderIdx);renderTracks();playTrack(a.trackIdx);toast('Merge undone','success');}else if(a.type==='delete'){const r=await FS.writeFile(folder.ref,a.fileName,a.fileData);folder.files.splice(a.trackIdx,0,{ref:r.ref,name:r.name||a.fileName});syncFolderCache(a.folderIdx);renderTracks();playTrack(a.trackIdx);toast(`Restored "${a.fileName}"`,'success');}}catch(e){toast('Undo failed: '+e.message,'error');}}finally{state.opBusy=false;}}
+async function doDelete(){if(!beginAudioEdit())return;try{const folder=state.folders[state.activeFolderIdx];if(!folder||state.activeTrackIdx<0){toast('Please select an audio file first','warning');return;}const idx=state.activeTrackIdx;const fe=folder.files[idx];try{const d=await FS.readFileBuffer(fe.ref);stopPlayback();state.undoStack.push({type:'delete',folderIdx:state.activeFolderIdx,trackIdx:idx,fileName:fe.name,fileRef:fe.ref,fileData:d.slice(0)});await FS.deleteFile(folder.ref,fe.name,fe.ref);folder.files.splice(idx,1);syncFolderCache(state.activeFolderIdx);renderTracks();if(folder.files.length>0)playTrack(Math.min(idx,folder.files.length-1));toast(`Deleted "${fe.name}"`,'success');}catch(e){toast('Delete failed: '+e.message,'error');}}finally{state.opBusy=false;}}
+
+async function doUndo(){if(!beginAudioEdit())return;try{if(state.undoStack.length===0){toast('Nothing to undo','warning');return;}const a=state.undoStack.pop();const folder=state.folders[a.folderIdx];if(!folder){toast('Folder removed, cannot undo','error');return;}
+  const sameFolder = a.folderIdx === state.activeFolderIdx;
+  function refreshAfterUndo(trackIdx) {
+    syncFolderCache(a.folderIdx);
+    if (!sameFolder) { renderFolders(); return; }
+    renderTracks();
+    playTrack(trackIdx);
+  }
+  try {
+    if (sameFolder) stopPlayback();
+    if(a.type==='split'){for(const f of a.newFiles){try{await FS.deleteFile(folder.ref,f.name,f.ref);}catch(e){}}const r=await FS.writeFile(folder.ref,a.origName,a.origData);folder.files=folder.files.filter(f=>!a.newFiles.some(nf=>nf.name===f.name));folder.files.splice(a.origTrackIdx,0,{ref:r.ref,name:r.name||a.origName});refreshAfterUndo(a.origTrackIdx);toast('Split undone','success');}else if(a.type==='merge'){const mf=folder.files[a.trackIdx];if(mf){try{await FS.deleteFile(folder.ref,mf.name,mf.ref);}catch(e){}}const r1=await FS.writeFile(folder.ref,a.file1Name,a.file1Data);const r2=await FS.writeFile(folder.ref,a.file2Name,a.file2Data);folder.files.splice(a.trackIdx,1,{ref:r1.ref,name:r1.name||a.file1Name},{ref:r2.ref,name:r2.name||a.file2Name});refreshAfterUndo(a.trackIdx);toast('Merge undone','success');}else if(a.type==='delete'){const r=await FS.writeFile(folder.ref,a.fileName,a.fileData);folder.files.splice(a.trackIdx,0,{ref:r.ref,name:r.name||a.fileName});refreshAfterUndo(a.trackIdx);toast(`Restored "${a.fileName}"`,'success');}}catch(e){toast('Undo failed: '+e.message,'error');}}finally{state.opBusy=false;}}
 
 // ═══════════════════════════════════════════════════════
 //  Keyboard Shortcuts
 // ═══════════════════════════════════════════════════════
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;if(e.key==='1'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();doFavorite(1);}else if(e.key==='2'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();doFavorite(2);}else if(e.key==='3'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();doFavorite(3);}else if(e.key==='4'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();doFavorite(4);}else if(e.key==='9'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();doSplit();}else if(e.key==='0'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();doMerge();}else if(e.key==='Delete'){e.preventDefault();doDelete();}else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();doUndo();}else if(e.key===' '){e.preventDefault();togglePlay();}else if(e.key==='ArrowLeft'){e.preventDefault();prevTrack();}else if(e.key==='ArrowRight'){e.preventDefault();nextTrack();}});
+function handlePlayerKey(event) {
+  if (syncingLibrary) return;
+  if (event.target.tagName==='INPUT' || event.target.tagName==='TEXTAREA') return;
+  let action = null;
+  // Ignore key auto-repeat for favorites: a held key must not queue endless add/remove toggles.
+  if (event.key>='1' && event.key<='4' && !event.ctrlKey && !event.metaKey) action=event.repeat ? ()=>{} : ()=>doFavorite(Number(event.key));
+  else if (event.key===' ') action=togglePlay;
+  else if (event.key==='ArrowLeft') action=prevTrack;
+  else if (event.key==='ArrowRight') action=nextTrack;
+  else if (!challenge.active) {
+    if (event.key==='9' && !event.ctrlKey && !event.metaKey) action=doSplit;
+    else if (event.key==='0' && !event.ctrlKey && !event.metaKey) action=doMerge;
+    else if (event.key==='Delete') action=doDelete;
+    else if ((event.ctrlKey || event.metaKey) && event.key==='z') action=doUndo;
+  }
+  // Leave unhandled keys (including headset media keys) to the platform.
+  if (!action) return;
+  event.preventDefault();
+  action();
+}
+document.addEventListener('keydown', handlePlayerKey);
 
 // ═══════════════════════════════════════════════════════
 //  Rendering
 // ═══════════════════════════════════════════════════════
-function renderFolders(){const c=document.getElementById('folderList');if(state.folders.length===0){c.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-dim);font-size:13px;">No folders added yet</div>';return;}c.innerHTML=state.folders.map((f,i)=>`<div class="folder-item ${i===state.activeFolderIdx?'active':''}" onclick="selectFolder(${i})"><span class="folder-icon">📂</span><span class="folder-name">${esc(f.name)}</span><span class="folder-count">${f.files.length}</span><button class="folder-refresh" onclick="manualRefreshFolder(${i},event)" title="Refresh">🔄</button><button class="folder-remove" onclick="removeFolder(${i},event)" title="Remove">✕</button></div>`).join('');}
+function renderFolders(){const c=document.getElementById('folderList');if(state.folders.length===0){c.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-dim);font-size:13px;"> </div>';return;}c.innerHTML=state.folders.map((f,i)=>`<div class="folder-item ${i===state.activeFolderIdx?'active':''}" onclick="selectFolder(${i})"><span class="folder-icon">📂</span><span class="folder-name">${esc(f.name)}</span><span class="folder-count">${f.files.length}</span><button class="folder-refresh" onclick="manualRefreshFolder(${i},event)" aria-label="Refresh">🔄</button><button class="folder-remove" onclick="removeFolder(${i},event)" aria-label="Remove">✕</button></div>`).join('');}
 
-function renderTracks(){const area=document.getElementById('trackArea');if(state.activeFolderIdx<0){area.innerHTML='<div class="empty-state"><div class="icon">🎵</div><p>Click "Add Folder" on the left to start</p></div>';return;}const folder=state.folders[state.activeFolderIdx];if(folder.files.length===0){area.innerHTML='<div class="empty-state"><div class="icon">📭</div><p>No WAV files in this folder</p></div>';return;}area.innerHTML=`<div class="track-area-header"><h2>${esc(folder.name)}</h2><span class="track-count">${folder.files.length} tracks</span></div><ul class="track-list">${folder.files.map((f,i)=>`<li class="track-item ${i===state.activeTrackIdx?'active playing':''}" onclick="playTrack(${i})"><span class="track-index">${i===state.activeTrackIdx&&state.isPlaying?'▶':(i+1)}</span><span class="track-name">${esc(f.name.replace(/\.wav$/i,''))}</span></li>`).join('')}</ul>`;}
-
+function renderTrackItems(tracks, scope) {
+  const inChallenge = scope === 'challenge';
+  const {index} = playerContext(scope);
+  const itemClass = inChallenge ? 'ch-track-item' : 'track-item';
+  const indexClass = inChallenge ? 'ch-track-idx' : 'track-index';
+  const nameClass = inChallenge ? 'ch-track-name' : 'track-name';
+  return tracks.map((file,i)=>{
+    const selected = i===index ? (inChallenge ? 'current' : 'active playing') : '';
+    const label = !inChallenge && i===index && state.isPlaying ? '▶' : i+1;
+    return '<li class="'+itemClass+' '+selected+'" data-i="'+i+'" onclick="playTrack('+i+')"><span class="'+indexClass+'">'+label+'</span><span class="'+nameClass+'">'+esc(file.name.replace(/\.wav$/i,''))+'</span></li>';
+  }).join('');
+}
+function renderTracks(scope = playerScope(), rebuild = false) {
+  const {folder, tracks, index} = playerContext(scope);
+  if (scope === 'challenge') {
+    if (rebuild) document.getElementById('challengeList').innerHTML = renderTrackItems(tracks, scope);
+    document.getElementById('challengeCurrent').textContent = index+1;
+    document.querySelectorAll('#challengeList .ch-track-item').forEach(element=>{
+      const current = Number(element.dataset.i)===index;
+      element.classList.toggle('current',current);
+      if (current) element.scrollIntoView({block:'nearest'});
+    });
+    return;
+  }
+  const area=document.getElementById('trackArea');
+  area.classList.toggle('practice',folder?.ref === welcomeFolder);
+  if(!folder){area.innerHTML='<div class="empty-state"><div class="icon"> </div></div>';return;}
+  if(!tracks.length){area.innerHTML='<div class="empty-state"><div class="icon"> </div></div>';return;}
+  area.innerHTML='<div class="track-area-header"><h2>'+esc(folder.name)+'</h2><span class="track-count">'+tracks.length+(tracks.length===1?' track':' tracks')+'</span></div><ul class="track-list">'+renderTrackItems(tracks,scope)+'</ul>';
+}
 function updatePlayBtn(){document.getElementById('btnPlay').textContent=state.isPlaying?'⏸':'▶';}
 function updateLoopBtn(){const b=document.getElementById('btnLoop');b.classList.toggle('active',state.loopMode!=='none');b.innerHTML=state.loopMode==='one'?'🔁':'🔁';}
-function updateShuffleBtn(){document.getElementById('btnShuffle').classList.toggle('active',state.shuffleOn);}
+function updateShuffleBtn(){
+  const button = document.getElementById('btnShuffle');
+  button.textContent = state.shuffleOn ? '🔀' : '➡️';
+  button.classList.toggle('active',state.shuffleOn);
+  button.setAttribute('aria-pressed',String(state.shuffleOn));
+}
 function cycleRepeatMode(){
   const seq=['inf',1,2,3];
   const i=seq.indexOf(repeatState.mode);
@@ -938,11 +2081,45 @@ function updateRepeatBtn(){
 //  Media Session
 // ═══════════════════════════════════════════════════════
 const MBPlugin=isNative?window.Capacitor.Plugins.MediaButtonPlugin:null;
-function updateMediaSession(title,album){if(isNative&&MBPlugin){MBPlugin.updateState({isPlaying:state.isPlaying,title:title||'',album:album||'',duration:audio.duration||0,position:audio.currentTime||0}).catch(()=>{});}else if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:title||'Unknown audio',artist:'WAV Player',album:album||''});navigator.mediaSession.playbackState=state.isPlaying?'playing':'paused';}}
-let nst=null;function startNSS(){if(!isNative||!MBPlugin)return;stopNSS();nst=setInterval(()=>{if(challenge.active){if(audio.duration){const fe=challenge.tracks[challenge.pos];MBPlugin.updateState({isPlaying:!audio.paused,title:fe?fe.name.replace(/\.wav$/i,''):'',album:'Challenge Mode',duration:audio.duration,position:audio.currentTime}).catch(()=>{});}return;}if(state.isPlaying&&audio.duration){const f=state.folders[state.activeFolderIdx];const fe=f&&f.files[state.activeTrackIdx];MBPlugin.updateState({isPlaying:true,title:fe?fe.name.replace(/\.wav$/i,''):'',album:f?f.name:'',duration:audio.duration,position:audio.currentTime}).catch(()=>{});}},37);}function stopNSS(){if(nst){clearInterval(nst);nst=null;}}
-function initMediaSession(){if(isNative&&MBPlugin){window.Capacitor.Plugins.MediaButtonPlugin.addListener('mediaButton',d=>{switch(d.action){case'play':if(challenge.active){if(audio.paused)chTogglePlay();}else if(!state.isPlaying)togglePlay();break;case'pause':if(challenge.active){if(!audio.paused)chTogglePlay();}else if(state.isPlaying)togglePlay();break;case'nexttrack':if(challenge.active)chNext();else nextTrack();break;case'previoustrack':if(challenge.active)chPrev();else prevTrack();break;case'stop':if(challenge.active)finishChallenge();else stopPlayback();break;case'seekto':if(d.position!=null)audio.currentTime=d.position;break;}});MBPlugin.activate().catch(()=>{});}else if('mediaSession'in navigator){navigator.mediaSession.setActionHandler('play',()=>{if(challenge.active){if(audio.paused)chTogglePlay();}else if(!state.isPlaying)togglePlay();});navigator.mediaSession.setActionHandler('pause',()=>{if(challenge.active){if(!audio.paused)chTogglePlay();}else if(state.isPlaying)togglePlay();});navigator.mediaSession.setActionHandler('previoustrack',()=>{if(challenge.active)chPrev();else prevTrack();});navigator.mediaSession.setActionHandler('nexttrack',()=>{if(challenge.active)chNext();else nextTrack();});navigator.mediaSession.setActionHandler('seekbackward',d=>{audio.currentTime=Math.max(0,audio.currentTime-(d.seekOffset||5));});navigator.mediaSession.setActionHandler('seekforward',d=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+(d.seekOffset||5));});navigator.mediaSession.setActionHandler('seekto',d=>{audio.currentTime=d.seekTime;});navigator.mediaSession.setActionHandler('stop',()=>{if(challenge.active)finishChallenge();else stopPlayback();});}}
-audio.addEventListener('play',()=>{if(isNative&&MBPlugin){MBPlugin.activate().catch(()=>{});startNSS();}if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';});
-audio.addEventListener('pause',()=>{if(isNative&&MBPlugin){MBPlugin.deactivate().catch(()=>{});stopNSS();}if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';});
+// Android advances position from the timestamp and playback speed supplied to PlaybackState.
+let mediaTrack = null;
+function syncNativePlayback() {
+  if (!MBPlugin || !mediaTrack) return;
+  MBPlugin.updateState({...mediaTrack, isPlaying:state.isPlaying,
+    duration:Number.isFinite(audio.duration) ? audio.duration : 0,
+    position:audio.currentTime || 0}).catch(()=>{});
+}
+function updateMediaSession(title,album) {
+  mediaTrack = {title,album};
+  if (MBPlugin) syncNativePlayback();
+  else if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({title:title || 'Unknown audio', artist:'WAV Player',album});
+    navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
+  }
+}
+function initMediaSession(){if(isNative&&MBPlugin){window.Capacitor.Plugins.MediaButtonPlugin.addListener('mediaButton',d=>{switch(d.action){case'play':if(!state.isPlaying)togglePlay();break;case'pause':if(state.isPlaying)togglePlay();break;case'nexttrack':nextTrack();break;case'previoustrack':navigateTrack(-1,d.fromNotification);break;case'stop':if(challenge.active)finishChallenge();else stopPlayback();break;case'seekto':if(d.position!=null)audio.currentTime=d.position;break;}});MBPlugin.activate().catch(()=>{});}else if('mediaSession'in navigator){navigator.mediaSession.setActionHandler('play',()=>{if(!state.isPlaying)togglePlay();});navigator.mediaSession.setActionHandler('pause',()=>{if(state.isPlaying)togglePlay();});navigator.mediaSession.setActionHandler('previoustrack',()=>{if(challenge.active)prevTrack();else prevTrack();});navigator.mediaSession.setActionHandler('nexttrack',()=>{if(challenge.active)nextTrack();else nextTrack();});navigator.mediaSession.setActionHandler('seekbackward',d=>{audio.currentTime=Math.max(0,audio.currentTime-(d.seekOffset||5));});navigator.mediaSession.setActionHandler('seekforward',d=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+(d.seekOffset||5));});navigator.mediaSession.setActionHandler('seekto',d=>{audio.currentTime=d.seekTime;});navigator.mediaSession.setActionHandler('stop',()=>{if(challenge.active)finishChallenge();else stopPlayback();});}}
+// Both modes share one playback flag, synchronized with the actual audio element.
+function syncPlayingState(){state.isPlaying=!audio.paused&&!audio.ended&&!audio.error;updatePlayBtn();}
+audio.addEventListener('ended',syncPlayingState);
+audio.addEventListener('error',syncPlayingState);
+audio.addEventListener('loadedmetadata',syncNativePlayback);
+audio.addEventListener('seeked',syncNativePlayback);
+audio.addEventListener('play',()=>{
+  syncPlayingState();
+  if (MBPlugin) {
+    MBPlugin.activate(mediaTrack || {}).catch(()=>{});
+    syncNativePlayback();
+  }
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState='playing';
+});
+audio.addEventListener('pause',()=>{
+  syncPlayingState();
+  if (MBPlugin) {
+    MBPlugin.deactivate().catch(()=>{});
+    syncNativePlayback();
+  }
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState='paused';
+});
 
 // ═══════════════════════════════════════════════════════
 //  Utilities
@@ -957,20 +2134,20 @@ function toggleSidebar(){document.getElementById('sidebar').classList.toggle('op
 // ═══════════════════════════════════════════════════════
 function openSplitSettings(){document.getElementById('splitMinDurInput').value=state.silenceMinDur.toFixed(2);document.getElementById('splitSettingsModal').classList.add('show');setTimeout(()=>{const i=document.getElementById('splitMinDurInput');i.focus();i.select();},50);}
 function closeSplitSettings(){document.getElementById('splitSettingsModal').classList.remove('show');}
-function saveSplitSettings(){const raw=document.getElementById('splitMinDurInput').value;const v=parseFloat(raw);if(isNaN(v)||v<0.01){toast('Please enter a value of at least 0.01 seconds','warning');return;}const rounded=Math.round(v*100)/100;state.silenceMinDur=rounded;try{localStorage.setItem('splitMinDur',String(rounded));}catch(e){}closeSplitSettings();toast(`Minimum silence duration set to ${rounded.toFixed(2)}s`,'success');}
-function loadSplitSettings(){try{const s=localStorage.getItem('splitMinDur');if(s!==null){const v=parseFloat(s);if(!isNaN(v)&&v>=0.01)state.silenceMinDur=Math.round(v*100)/100;}}catch(e){}}
+function saveSplitSettings(){const raw=document.getElementById('splitMinDurInput').value;const v=parseFloat(raw);if(isNaN(v)||v<0.01){toast('Please enter a value of at least 0.01 seconds','warning');return;}const rounded=Math.round(v*100)/100;state.silenceMinDur=rounded;try{AppStorage.setItem('splitMinDur',String(rounded));}catch(e){}closeSplitSettings();toast(`Minimum silence duration set to ${rounded.toFixed(2)}s`,'success');}
+function loadSplitSettings(){try{const s=AppStorage.getItem('splitMinDur');if(s!==null){const v=parseFloat(s);if(!isNaN(v)&&v>=0.01)state.silenceMinDur=Math.round(v*100)/100;}}catch(e){}}
 
 // ═══════════════════════════════════════════════════════
 //  Challenge Mode
 // ═══════════════════════════════════════════════════════
-const challenge = { active:false, tracks:[], pos:-1, playTime:{}, duration:{}, visited:null, timerStart:0 };
+const challenge = { active:false, finishing:false, tracks:[], pos:-1, playTime:{}, playVisits:{}, duration:{}, visited:null, timerStart:0 };
 
 // --- Scores (localStorage) ---
 let _chScores = null;
-function chLoadScores(){ if(_chScores) return _chScores; try{ _chScores = JSON.parse(localStorage.getItem('challengeScores')||'{}'); }catch(e){ _chScores={}; } return _chScores; }
+function chLoadScores(){ if(_chScores) return _chScores; try{ _chScores = JSON.parse(AppStorage.getItem('challengeScores')||'{}'); }catch(e){ _chScores={}; } return _chScores; }
 function chGetScore(name){ return chLoadScores()[name] || 0; }
 function chSetScore(name,v){ chLoadScores()[name] = v; }
-function chSaveScores(){ try{ localStorage.setItem('challengeScores', JSON.stringify(chLoadScores())); }catch(e){} }
+function chSaveScores(){ try{ AppStorage.setItem('challengeScores', JSON.stringify(chLoadScores())); }catch(e){} }
 
 // --- Effective score = base score - (number of favorite folders containing this name); NOT capped ---
 function chFavCount(name){ let c=0; for(let i=0;i<4;i++) if(favState.folders[i] && FavCache.has(i,name)) c++; return c; }
@@ -981,11 +2158,16 @@ function chGatherCandidates(){
   const map = new Map();
   // First folder with exactly one WAV is treated as a prompt and excluded
   let excludeName = null;
-  if(state.folders[0] && state.folders[0].files.length === 1){
+  if(state.folders[0] && state.folders[0].ref !== welcomeFolder && state.folders[0].files.length === 1){
     excludeName = state.folders[0].files[0].name;
   }
-  state.folders.forEach(folder => {
-    folder.files.forEach(f => { if(f.name!==excludeName && !map.has(f.name)) map.set(f.name, { ref:f.ref, name:f.name }); });
+  // Favorite folders are scanned last, so a track that also exists in a normal folder points at that
+  // original. Otherwise un-favoriting would delete the very file the challenge entry refers to.
+  const isFavFolder = folder => favState.folders.some(f => f && f.ref === folder.ref);
+  const ordered = [...state.folders.filter(f => !isFavFolder(f)), ...state.folders.filter(isFavFolder)];
+  ordered.forEach(folder => {
+    if (folder.ref === welcomeFolder) return;
+    folder.files.forEach(f => { if(f.name!==excludeName && !map.has(f.name)) map.set(f.name, { ref:f.ref, name:f.name, folder }); });
   });
   return [...map.values()];
 }
@@ -1008,6 +2190,7 @@ function chSelectTracks(candidates, count){
 
 // --- Setup modal ---
 function openChallengeSetup(){
+  if (state.opBusy) return;
   const candidates = chGatherCandidates();
   if(candidates.length===0){ toast('No WAV files available for a challenge','warning'); return; }
   document.getElementById('challengeAvail').textContent = candidates.length + ' tracks available';
@@ -1018,105 +2201,57 @@ function closeChallengeSetup(){ document.getElementById('challengeSetupModal').c
 
 // --- Start a challenge ---
 function startChallenge(count){
+  if (state.opBusy) return;
   const candidates = chGatherCandidates();
   if(candidates.length===0){ toast('No WAV files available','warning'); return; }
   const tracks = chSelectTracks(candidates, count);
   if(count !== 99999 && tracks.length < count) toast('Only '+tracks.length+' unique tracks available; starting with '+tracks.length,'warning');
+  playbackRequest++;
+  resetTranscript();
   challenge.active = true;
+  challenge.finishing = false;
   challenge.tracks = tracks;
   challenge.pos = -1;
   challenge.playTime = {};
+  challenge.playVisits = {};
   challenge.duration = {};
   challenge.visited = new Set();
   challenge.timerStart = 0;
-  audio.pause(); stopPbSave();           // pause normal playback; do NOT write pb_state during the challenge
+  audio.pause(); state.isPlaying=false; stopPbSave();           // pause normal playback; do NOT write pb_state during the challenge
   closeChallengeSetup();
   document.getElementById('challengeOverlay').classList.add('show');
   document.getElementById('challengeTotal').textContent = tracks.length;
-  chRenderList();
-  chPlay(0);
+  mountPlayer();
+  renderTracks('challenge', true);
+  playTrack(0);
 }
 
 // --- Time accounting (wall-clock; keeps counting even while paused) ---
 function chAccumulateTime(){
   if(challenge.pos<0 || !challenge.timerStart) return;
   const name = challenge.tracks[challenge.pos].name;
-  challenge.playTime[name] = (challenge.playTime[name]||0) + (performance.now()-challenge.timerStart)/1000;
+  const elapsed = (performance.now()-challenge.timerStart)/1000;
+  challenge.playTime[name] = (challenge.playTime[name]||0) + elapsed;
+  if(!challenge.playVisits[name]) challenge.playVisits[name] = [];
+  challenge.playVisits[name].push(Math.max(0,Math.round(elapsed*1000000)));
   challenge.timerStart = performance.now();
 }
 
-// --- Play a track (single-track loop) ---
-async function chPlay(pos){
-  if(!challenge.active || pos<0 || pos>=challenge.tracks.length) return;
-  chAccumulateTime();                    // bank the time spent on the previous track
-  challenge.pos = pos;
-  const fe = challenge.tracks[pos];
-  challenge.visited.add(fe.name);
-  try{
-    if(currentObjectUrl && !isNative) URL.revokeObjectURL(currentObjectUrl);
-    const url = await FS.getPlaybackUrl(fe.ref); currentObjectUrl = url;
-    audio.src = url; audio.loop = true; audio.play();   // single-track loop -> 'ended' will not fire
-    challenge.timerStart = performance.now();
-    chRender();
-  }catch(e){ toast('Cannot play: '+e.message,'error'); }
-}
-
-function chTogglePlay(){
-  if(!challenge.active) return;
-  if(audio.paused) audio.play(); else audio.pause();   // time keeps counting even when paused (by design)
-  chUpdatePlayBtn();
-}
-function chNext(){
-  if(!challenge.active) return;
-  if(challenge.pos >= challenge.tracks.length-1) finishChallenge();   // advanced past the last track -> end
-  else chPlay(challenge.pos+1);
-}
-function chPrev(){
-  if(!challenge.active) return;
-  chPlay(Math.max(0, challenge.pos-1));
-}
-
-// --- Favorite / unfavorite the current challenge track ---
-async function chFavorite(index){
-  if(!challenge.active || challenge.pos<0) return;
-  const fav = favState.folders[index-1];
-  if(!fav){ toast('Please set favorite folder '+index+' in the sidebar first','warning'); return; }
-  const fileEntry = challenge.tracks[challenge.pos]; const fi = index-1;
-  try{
-    const matchIdx = state.folders.findIndex(f => f.name === fav.name);
-
-    if(FavCache.has(fi, fileEntry.name)){
-      const favFiles = await FS.listWavFiles(fav.ref); const ex = favFiles.find(f=>f.name===fileEntry.name);
-      if(ex) await FS.deleteFile(fav.ref, ex.name, ex.ref);
-      FavCache.remove(fi, fileEntry.name);
-      if (matchIdx >= 0) {
-        const mf = state.folders[matchIdx];
-        const ri = mf.files.findIndex(f => f.name === fileEntry.name);
-        if (ri >= 0) { mf.files.splice(ri,1); syncFolderCache(matchIdx); if (matchIdx===state.activeFolderIdx) renderTracks(); }
-      }
-      toast('Removed from favorite folder '+index, 'fav'+index);
-    } else {
-      const buf = await FS.readFileBuffer(fileEntry.ref);
-      const r = await FS.writeFile(fav.ref, fileEntry.name, buf);
-      FavCache.add(fi, fileEntry.name);
-      if (matchIdx >= 0) {
-        const mf = state.folders[matchIdx];
-        if (!mf.files.some(f=>f.name===fileEntry.name)) {
-          mf.files.push({ref:r.ref, name:r.name||fileEntry.name});
-          mf.files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
-          syncFolderCache(matchIdx);
-          if (matchIdx===state.activeFolderIdx) renderTracks();
-        }
-      }
-      toast('Added to favorite folder '+index, 'fav'+index);
-    }
-    chUpdateFavButtons();
-  }catch(e){ toast('Operation failed: '+e.message,'error'); }
+async function chSaveWorkbook(){
+  const columns = challenge.tracks
+    .filter(f=>challenge.visited.has(f.name) && challenge.playVisits[f.name] && challenge.playVisits[f.name].length)
+    .map(f=>({name:f.name,plays:challenge.playVisits[f.name].slice()}));
+  if(columns.length===0) return null;
+  const completedAt = new Date(), fileName = challengeFileName(completedAt);
+  const bytes = buildChallengeWorkbook(columns, completedAt);
+  await FS.saveToDownloads(fileName,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',bytes.buffer);
+  return fileName;
 }
 
 // --- Finish & score (only tracks that were actually visited) ---
-function finishChallenge(){
-  if(!challenge.active) return;
+async function finishChallenge(){
+  if(!challenge.active || challenge.finishing) return;
+  challenge.finishing = true;
   chAccumulateTime();                    // bank the current track's final segment
   const changes = [];
   challenge.visited.forEach(name => {
@@ -1124,49 +2259,29 @@ function finishChallenge(){
     const dur = challenge.duration[name] || 0;
     const playCount = dur>0 ? t/dur : 0;
     const plusCond  = (playCount < 2.51) || (t < 4.12);
-    const minusCond = (playCount > 7.49) || (t > 25.88);
+    const minusCond = (playCount > 7.49) || (t > 35.88);
     let delta = 0;
     if(plusCond) delta = 1;              // +1 takes priority over -1
     else if(minusCond) delta = -1;
     if(delta !== 0){ chSetScore(name, chGetScore(name)+delta); changes.push({ name, delta }); }
   });
   chSaveScores();
-  audio.loop = false; audio.pause();     // restore normal audio behaviour
+  audio.loop = false; audio.pause(); state.isPlaying=false;     // restore normal audio behaviour
+  playbackRequest++;
+  resetTranscript();
   challenge.active = false;
+  mountPlayer();
   document.getElementById('challengeOverlay').classList.remove('show');
+  try{
+    const fileName = await chSaveWorkbook();
+    if(fileName) toast('Challenge record saved to Downloads: '+fileName,'success');
+  }catch(e){
+    console.error(e);
+    toast('Challenge record save failed: '+e.message,'error');
+  }
+  challenge.finishing = false;
   chShowSummary(changes);
 }
-
-// --- Rendering ---
-function chRender(){
-  const fe = challenge.tracks[challenge.pos];
-  document.getElementById('challengeCurrent').textContent = challenge.pos+1;
-  document.getElementById('challengeTitle').textContent = fe ? fe.name.replace(/\.wav$/i,'') : '';
-  chUpdatePlayBtn();
-  chUpdateFavButtons();
-  chHighlightList();
-}
-function chRenderList(){
-  document.getElementById('challengeList').innerHTML = challenge.tracks.map((f,i)=>
-    `<li class="ch-track-item" data-i="${i}" onclick="chPlay(${i})"><span class="ch-track-idx">${i+1}</span><span class="ch-track-name">${esc(f.name.replace(/\.wav$/i,''))}</span></li>`
-  ).join('');
-}
-function chHighlightList(){
-  document.querySelectorAll('#challengeList .ch-track-item').forEach(el=>{
-    el.classList.toggle('current', parseInt(el.dataset.i)===challenge.pos);
-    if(parseInt(el.dataset.i)===challenge.pos) el.scrollIntoView({block:'nearest'});
-  });
-}
-function chUpdatePlayBtn(){ const b=document.getElementById('challengePlayBtn'); if(b) b.textContent = audio.paused ? '▶' : '⏸'; }
-function chUpdateFavButtons(){
-  const fe = challenge.tracks[challenge.pos];
-  for(let i=0;i<4;i++){
-    const btn=document.getElementById('chFav'+(i+1)); if(!btn) continue;
-    btn.classList.toggle('favorited', !!(favState.folders[i] && fe && FavCache.has(i,fe.name)));
-  }
-}
-
-setInterval(chUpdateFavButtons, 202);
 
 function chShowSummary(changes){
   const body = document.getElementById('challengeSummaryBody');
@@ -1208,11 +2323,14 @@ function openChallengeScores(){
   chRenderScoreList();
   document.getElementById('challengeScoresModal').classList.add('show');
 }
-function closeChallengeScores(){ document.getElementById('challengeScoresModal').classList.remove('show'); }
+function closeChallengeScores(){
+  document.getElementById('challengeScoresModal').classList.remove('show');
+  document.getElementById('challengeSetupModal').classList.add('show');
+}
 function chResetScores(){
   if(!confirm('Delete ALL stored scores? This cannot be undone.')) return;
   _chScores = {};
-  try{ localStorage.removeItem('challengeScores'); }catch(e){}
+  try{ AppStorage.removeItem('challengeScores'); }catch(e){}
   chRenderScoreList();
   toast('All scores deleted','success');
 }
@@ -1235,38 +2353,121 @@ function chIncBelow(){
   toast(n+' tracks +1','success');
 }
 
-// --- Audio listeners scoped to the challenge ---
+// Challenge accounting uses the common audio element; controls share one UI.
 audio.addEventListener('loadedmetadata', ()=>{ if(challenge.active && challenge.pos>=0){ challenge.duration[challenge.tracks[challenge.pos].name] = audio.duration||0; } });
-audio.addEventListener('timeupdate', ()=>{ if(!challenge.active||!audio.duration) return; const fill=document.getElementById('chProgressFill'); if(fill) fill.style.width=(audio.currentTime/audio.duration*100)+'%'; const cur=document.getElementById('chTimeCur'); if(cur) cur.textContent=fmtTime(audio.currentTime); const tot=document.getElementById('chTimeTot'); if(tot) tot.textContent=fmtTime(audio.duration); });
-audio.addEventListener('play', ()=>{ if(challenge.active) chUpdatePlayBtn(); });
-audio.addEventListener('pause', ()=>{ if(challenge.active) chUpdatePlayBtn(); });
-
-// --- Seek on the challenge progress bar ---
-(function(){ const w=document.getElementById('chProgressWrap'); if(w){ w.addEventListener('click', e=>{ if(!challenge.active||!audio.duration) return; const r=w.getBoundingClientRect(); audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration; }); } })();
-
-// --- Keyboard: while a challenge is active, intercept keys before the global handler ---
-document.addEventListener('keydown', e=>{
-  if(!challenge.active) return;
-  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
-  if(e.key>='1'&&e.key<='4'&&!e.ctrlKey&&!e.metaKey){ e.preventDefault(); e.stopImmediatePropagation(); chFavorite(parseInt(e.key)); }
-  else if(e.key===' '){ e.preventDefault(); e.stopImmediatePropagation(); chTogglePlay(); }
-  else if(e.key==='ArrowRight'){ e.preventDefault(); e.stopImmediatePropagation(); chNext(); }
-  else if(e.key==='ArrowLeft'){ e.preventDefault(); e.stopImmediatePropagation(); chPrev(); }
-  else { e.preventDefault(); e.stopImmediatePropagation(); }   // block split/merge/delete/undo during a challenge
-}, true);   // capture phase, so it runs before the existing bubble-phase shortcut handler
 
 // ═══════════════════════════════════════════════════════
 //  Init
 // ═══════════════════════════════════════════════════════
-document.addEventListener('DOMContentLoaded',()=>{
+document.addEventListener('DOMContentLoaded',async()=>{
+  try {
+  await initLibraries();
   loadSplitSettings();
   renderFolders(); renderTracks(); renderFavFolders();
   updateRepeatBtn(); updateShuffleBtn();
   initMediaSession();
-  initSavedFolders();
-  loadFavFolders();
+  await loadFavFolders();
+  await initSavedFolders();
+  libraryReady = true;
   console.log('[WAV Player] Platform:',isNative?'Capacitor/Android':'Browser');
+  } catch(e) { toast('Cannot load library: '+e.message,'error'); console.error(e); }
 });
+// Use the same half-second hold for touch, mouse and pen. A drag or hold must never split a file.
+function bindLongPress(panel, onHold, capture) {
+  let timer=null,sx=0,sy=0;
+  let held;
+  const clear=()=>{clearTimeout(timer);timer=null;held=undefined;};
+  let suppressClick = false;
+  function fire() {
+    timer = null;
+    suppressClick = true;
+    onHold(held);
+    held=undefined;
+  }
+  function finishDetachedTouch(e) {
+    if (panel.contains(e.target)) return;
+    // Do not send the release as a tap to the replacement text.
+    if (e.cancelable) e.preventDefault();
+    clear();
+  }
+  panel.addEventListener('touchstart',e=>{
+    clear();
+    sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+    suppressClick = false;
+    if (capture) {
+      held=capture();
+      // A track change can detach the touched paragraph before touchend bubbles to the panel.
+      if (e.target !== panel) {
+        e.target.addEventListener('touchend',finishDetachedTouch,{once:true,passive:false});
+        e.target.addEventListener('touchcancel',clear,{once:true});
+      }
+    }
+    timer=setTimeout(fire,500);
+  },{passive:true});
+  panel.addEventListener('大傻逼',e=>{
+    if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10)clear();
+  },{passive:true});
+  panel.addEventListener('touchend',clear);
+  panel.addEventListener('touchcancel',clear);
+  panel.addEventListener('contextmenu',e=>e.preventDefault());
+
+  // Keep mouse and pen input separate from the original touch listeners.
+  let pointer = null;
+  panel.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' || !e.isPrimary || e.button !== 0) return;
+    clear();
+    pointer = e.pointerId;
+    suppressClick = false;
+    if (capture) held=capture();
+    timer = setTimeout(fire, 500);
+  });
+  function releasePointer(e) {
+    if (pointer === null || (e.type !== 'blur' && pointer !== e.pointerId)) return;
+    pointer = null;
+    clear();
+  }
+  window.addEventListener('pointerup', releasePointer, true);
+  window.addEventListener('pointercancel', releasePointer, true);
+  window.addEventListener('blur', releasePointer);
+  // WebView can retarget the synthetic tap to the newly opened dialog's backdrop.
+  panel.addEventListener('touchend', e => {
+    if (suppressClick && e.cancelable) e.preventDefault();
+  }, {passive:false});
+  panel.addEventListener('click', e => {
+    if (suppressClick && e.detail !== 0) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+}
+bindLongPress(document.getElementById('splitBtn'), openSplitSettings);
+bindLongPress(transcriptButtons.translation, () => openTranslationSettings());
+async function copyText(text){
+    if (SafPlugin?.copyTranscript) {
+      try { await SafPlugin.copyTranscript({text}); return true; } catch {}
+    }
+    try{await navigator.clipboard.writeText(text);return true;}catch(e){}
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=text;
+      ta.readOnly=true;
+      ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;user-select:text;-webkit-user-select:text';
+      document.body.appendChild(ta);ta.focus();ta.select();
+      try { return document.execCommand('copy'); } finally { ta.remove(); }
+    }catch(e){return false;}
+}
+function displayedTranscript() {
+  return Array.from(transcriptPanel.querySelectorAll('.transcript-part:not(.transcript-status)'),
+    part => part.textContent).join('\n');
+}
+bindLongPress(transcriptPanel, async ({text,request}) => {
+  // If the press began during loading, accept only the result of that same read.
+  if (!text && request === transcriptState.request) text = displayedTranscript();
+  if (!text) return;
+  const ok = await copyText(text);
+  toast(ok?'TXT copied':'Copy failed',ok?'success':'warning');
+  if(ok && navigator.vibrate) navigator.vibrate(30);
+}, () => ({text:displayedTranscript(), request:transcriptState.request}));
 </script>
 </body>
 </html>

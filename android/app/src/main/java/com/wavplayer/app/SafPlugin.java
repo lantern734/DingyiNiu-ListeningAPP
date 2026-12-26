@@ -1,21 +1,33 @@
 package com.wavplayer.app;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.provider.DocumentsContract;
 import android.util.Base64;
 
 import androidx.activity.result.ActivityResult;
 import androidx.documentfile.provider.DocumentFile;
 
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -25,12 +37,35 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Arrays;
 
-@CapacitorPlugin(name = "SafPlugin")
+@CapacitorPlugin(
+    name = "SafPlugin",
+    permissions = {
+        @Permission(alias = "storage", strings = { Manifest.permission.WRITE_EXTERNAL_STORAGE })
+    }
+)
 public class SafPlugin extends Plugin {
 
     private static final String PREFS_NAME = "saf_folders";
     private static final String PREFS_KEY = "folders";
+
+    // The WebView's clipboard APIs can reject a write during a long press.
+    @PluginMethod
+    public void copyTranscript(PluginCall call) {
+        String text = call.getString("text");
+        if (text == null || text.isEmpty()) {
+            call.reject("No text to copy");
+            return;
+        }
+        try {
+            ClipboardManager clipboard = getContext().getSystemService(ClipboardManager.class);
+            clipboard.setPrimaryClip(ClipData.newPlainText("Transcript", text));
+            call.resolve();
+        } catch (RuntimeException e) {
+            call.reject("Copy failed");
+        }
+    }
 
     // ── Pick a directory via SAF ──
     @PluginMethod
@@ -62,7 +97,7 @@ public class SafPlugin extends Plugin {
             DocumentFile dir = DocumentFile.fromTreeUri(getContext(), treeUri);
             String name = (dir != null && dir.getName() != null) ? dir.getName() : "Unknown";
 
-            saveFolderToPrefs(treeUri.toString(), name);
+            if (call.getBoolean("saveToLegacy", true)) saveFolderToPrefs(treeUri.toString(), name);
 
             JSObject ret = new JSObject();
             ret.put("uri", treeUri.toString());
@@ -88,7 +123,20 @@ public class SafPlugin extends Plugin {
         String uri = call.getString("uri");
         if (uri == null) { call.reject("uri required"); return; }
         try {
-            getContext().getContentResolver().releasePersistableUriPermission(
+            Uri removed = Uri.parse(uri);
+            JSONArray retained = call.getArray("retainedUris");
+            boolean shared = false;
+            if (retained != null) {
+                for (int i = 0; i < retained.length(); i++) {
+                    Uri other = Uri.parse(retained.getString(i));
+                    if (removed.equals(other) || (java.util.Objects.equals(removed.getAuthority(), other.getAuthority()) &&
+                        DocumentsContract.getTreeDocumentId(removed).equals(DocumentsContract.getTreeDocumentId(other)))) {
+                        shared = true;
+                        break;
+                    }
+                }
+            }
+            if (!shared) getContext().getContentResolver().releasePersistableUriPermission(
                 Uri.parse(uri),
                 Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
             );
@@ -97,31 +145,153 @@ public class SafPlugin extends Plugin {
         call.resolve();
     }
 
+    // List direct child directories without changing the saved directory list.
+    @PluginMethod
+    public void listDirectories(PluginCall call) {
+        String uri = call.getString("uri");
+        if (uri == null) { call.reject("uri required"); return; }
+        try {
+            DocumentFile dir = DocumentFile.fromTreeUri(getContext(), Uri.parse(uri));
+            if (dir == null || !dir.isDirectory() || !dir.canRead()) {
+                call.reject("Cannot read directory"); return;
+            }
+            JSONArray folders = new JSONArray();
+            for (DocumentFile child : dir.listFiles()) {
+                if (child.isDirectory() && child.getName() != null) {
+                    JSONObject folder = new JSONObject();
+                    folder.put("uri", child.getUri().toString());
+                    folder.put("name", child.getName());
+                    folders.put(folder);
+                }
+            }
+            JSObject result = new JSObject();
+            result.put("folders", folders);
+            call.resolve(result);
+        } catch (Exception e) { call.reject("listDirectories failed: " + e.getMessage()); }
+    }
+
+    // Reuse an existing child directory, or create it when absent.
+    @PluginMethod
+    public void ensureDirectory(PluginCall call) {
+        String uri = call.getString("uri");
+        String name = call.getString("name");
+        if (uri == null || name == null || !name.matches("[1-4]")) {
+            call.reject("A directory URI and favorite name 1-4 are required"); return;
+        }
+        try {
+            DocumentFile dir = DocumentFile.fromTreeUri(getContext(), Uri.parse(uri));
+            if (dir == null || !dir.isDirectory()) { call.reject("Cannot open directory"); return; }
+            DocumentFile child = dir.findFile(name);
+            if (child != null && !child.isDirectory()) {
+                call.reject("A file already uses the folder name " + name); return;
+            }
+            if (child == null) child = dir.createDirectory(name);
+            if (child == null) { call.reject("Cannot create directory " + name); return; }
+            JSObject result = new JSObject();
+            result.put("uri", child.getUri().toString());
+            result.put("name", child.getName());
+            call.resolve(result);
+        } catch (Exception e) { call.reject("ensureDirectory failed: " + e.getMessage()); }
+    }
+
     // ── List .wav files in a directory ──
     @PluginMethod
     public void listWavFiles(PluginCall call) {
         String uriStr = call.getString("uri");
         if (uriStr == null) { call.reject("uri required"); return; }
         try {
-            DocumentFile dir = DocumentFile.fromTreeUri(getContext(), Uri.parse(uriStr));
-            if (dir == null) { call.reject("Cannot open directory"); return; }
-
-            JSONArray files = new JSONArray();
-            for (DocumentFile f : dir.listFiles()) {
-                if (f.isFile() && f.getName() != null && f.getName().toLowerCase().endsWith(".wav")) {
-                    JSONObject obj = new JSONObject();
-                    obj.put("name", f.getName());
-                    obj.put("uri", f.getUri().toString());
-                    files.put(obj);
-                }
-            }
-
             JSObject ret = new JSObject();
-            ret.put("files", files);
+            ret.put("files", queryChildFiles(Uri.parse(uriStr), call.getBoolean("includeText", false),
+                    call.getBoolean("withModified", false)));
             call.resolve(ret);
         } catch (Exception e) {
             call.reject("listWavFiles failed: " + e.getMessage());
         }
+    }
+
+    // Lists direct child files with ONE provider query. DocumentFile.listFiles() followed by
+    // isFile()/getName() costs a separate provider query for every file, which gets slow
+    // in large folders.
+    private JSONArray queryChildFiles(Uri treeUri, boolean includeText, boolean withModified) throws Exception {
+        String parentDocId = DocumentsContract.isDocumentUri(getContext(), treeUri)
+            ? DocumentsContract.getDocumentId(treeUri) : DocumentsContract.getTreeDocumentId(treeUri);
+        Uri childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentDocId);
+        JSONArray files = new JSONArray();
+        String[] columns = {DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE};
+        if (withModified) {
+            columns = Arrays.copyOf(columns, 4);
+            columns[3] = DocumentsContract.Document.COLUMN_LAST_MODIFIED;
+        }
+        try (Cursor cursor = getContext().getContentResolver().query(childrenUri, columns, null, null, null)) {
+            if (cursor == null) throw new Exception("Cannot read directory");
+            if (withModified && cursor.getExtras().getBoolean(DocumentsContract.EXTRA_LOADING, false))
+                throw new Exception("Folder still loading");
+            int date = withModified ? cursor.getColumnIndex(DocumentsContract.Document.COLUMN_LAST_MODIFIED) : -1;
+            while (cursor.moveToNext()) {
+                String name = cursor.getString(1);
+                if (name == null || DocumentsContract.Document.MIME_TYPE_DIR.equals(cursor.getString(2))) continue;
+                String lower = name.toLowerCase(java.util.Locale.ROOT);
+                if (!lower.endsWith(".wav") && !(includeText && lower.endsWith(".txt"))) continue;
+                JSONObject obj = new JSONObject();
+                obj.put("name", name);
+                obj.put("uri", DocumentsContract.buildDocumentUriUsingTree(treeUri, cursor.getString(0)).toString());
+                if (date >= 0 && lower.endsWith(".txt") && !cursor.isNull(date))
+                    obj.put("modified", cursor.getLong(date));
+                files.put(obj);
+            }
+        }
+        return files;
+    }
+
+    @PluginMethod
+    public void findFile(PluginCall call) {
+        try {
+            Uri treeUri = Uri.parse(call.getString("uri"));
+            String name = call.getString("name");
+            Uri found = lookupChild(treeUri, name);
+            JSObject result = new JSObject();
+            result.put("found", found != null);
+            if (found != null) {
+                result.put("uri", found.toString());
+                result.put("name", name);
+            }
+            call.resolve(result);
+        } catch (Exception e) {
+            call.reject("findFile failed: " + e.getMessage());
+        }
+    }
+
+    // Find a direct child by exact name. Returns its document URI, or null when absent.
+    // Shared by findFile and writeFile so neither has to list the whole directory in the common case.
+    private Uri lookupChild(Uri treeUri, String name) {
+        String parentDocId = DocumentsContract.isDocumentUri(getContext(), treeUri)
+            ? DocumentsContract.getDocumentId(treeUri) : DocumentsContract.getTreeDocumentId(treeUri);
+        // A storage root ID ends with ":" (e.g. "primary:") and takes no "/" before the child name.
+        String childDocId = parentDocId.endsWith(":") ? parentDocId + name : parentDocId + "/" + name;
+        Uri documentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, childDocId);
+        boolean threw = false;
+        try (Cursor cursor = getContext().getContentResolver().query(documentUri,
+                new String[] {DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst() && name.equals(cursor.getString(0))) return documentUri;
+        } catch (Exception ignored) {
+            // Providers with opaque document IDs require the child query below.
+            threw = true;
+        }
+        // Built-in storage builds IDs from paths, so an empty answer means the file really is absent.
+        // Skipping the directory scan here keeps "does it exist?" cheap when the answer is no.
+        if (!threw && "com.android.externalstorage.documents".equals(treeUri.getAuthority())) return null;
+        Uri childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentDocId);
+        try (Cursor cursor = getContext().getContentResolver().query(childrenUri,
+                new String[] {DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                    DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+            while (cursor != null && cursor.moveToNext()) {
+                if (name.equals(cursor.getString(1))) {
+                    return DocumentsContract.buildDocumentUriUsingTree(treeUri, cursor.getString(0));
+                }
+            }
+        }
+        return null;
     }
 
     // ── Copy file to cache for playback, return accessible path ──
@@ -179,6 +349,74 @@ public class SafPlugin extends Plugin {
         }
     }
 
+    private byte[] readSyncText(Uri uri) throws Exception {
+        try (InputStream in = getContext().getContentResolver().openInputStream(uri);
+             ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+            if (in == null) throw new Exception("Cannot read TXT");
+            byte[] buffer = new byte[8192];
+            int n;
+            while ((n = in.read(buffer)) != -1) bytes.write(buffer, 0, n);
+            return bytes.toByteArray();
+        }
+    }
+
+    private void replaceSyncText(Uri uri, byte[] data) throws Exception {
+        try (OutputStream out = getContext().getContentResolver().openOutputStream(uri, "wt")) {
+            if (out == null) throw new Exception("Cannot open TXT for writing");
+            out.write(data);
+        }
+        if (!Arrays.equals(readSyncText(uri), data)) throw new Exception("TXT verification failed");
+    }
+
+    // Bulk sync never deletes an existing document to overwrite it. Recheck the snapshot before
+    // writing, keep its bytes for recovery, and remove only a new document we created on failure.
+    @PluginMethod
+    public void writeSyncedText(PluginCall call) {
+        try {
+            Uri directory = Uri.parse(call.getString("dirUri"));
+            String name = call.getString("fileName");
+            if (name == null || !name.toLowerCase(java.util.Locale.ROOT).endsWith(".txt")
+                    || name.contains("/") || name.contains("\\")) throw new Exception("Invalid TXT name");
+            byte[] data = Base64.decode(call.getString("data"), Base64.NO_WRAP);
+            String expected = call.getString("expected");
+            Uri target = lookupChild(directory, name);
+            if ((expected == null) != (target == null)) throw new Exception("TXT changed during sync");
+            if (target == null) {
+                DocumentFile parent = DocumentFile.fromTreeUri(getContext(), directory);
+                DocumentFile created = parent == null ? null : parent.createFile("text/plain", name);
+                if (created == null) throw new Exception("Cannot create TXT");
+                try {
+                    if (!name.equals(created.getName())) throw new Exception("TXT name changed");
+                    replaceSyncText(created.getUri(), data);
+                } catch (Exception failure) {
+                    created.delete();
+                    throw failure;
+                }
+            } else {
+                if (!target.toString().equals(call.getString("targetUri")))
+                    throw new Exception("TXT replaced during sync");
+                try (Cursor c = getContext().getContentResolver().query(target,
+                        new String[]{DocumentsContract.Document.COLUMN_LAST_MODIFIED}, null, null, null)) {
+                    if (c == null || !c.moveToFirst() || c.isNull(0)
+                            || c.getLong(0) != call.getData().optLong("modified", 0L))
+                        throw new Exception("TXT changed during sync");
+                }
+                byte[] prior = readSyncText(target);
+                if (!Arrays.equals(prior, Base64.decode(expected, Base64.NO_WRAP)))
+                    throw new Exception("TXT changed during sync");
+                try {
+                    replaceSyncText(target, data);
+                } catch (Exception failure) {
+                    replaceSyncText(target, prior);
+                    throw failure;
+                }
+            }
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("TXT sync failed: " + e.getMessage());
+        }
+    }
+
     // ── Write a file (Base64 data) into a directory ──
     @PluginMethod
     public void writeFile(PluginCall call) {
@@ -194,10 +432,14 @@ public class SafPlugin extends Plugin {
             if (dir == null) { call.reject("Cannot open directory"); return; }
 
             // Delete existing file with same name first
-            DocumentFile existing = dir.findFile(fileName);
-            if (existing != null) existing.delete();
+            Uri existingUri = lookupChild(Uri.parse(dirUri), fileName);
+            if (existingUri != null) {
+                try { DocumentsContract.deleteDocument(getContext().getContentResolver(), existingUri); }
+                catch (Exception ignored) {}
+            }
 
-            DocumentFile newFile = dir.createFile("audio/x-wav", fileName);
+            String mimeType = fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".txt") ? "text/plain" : "audio/x-wav";
+            DocumentFile newFile = dir.createFile(mimeType, fileName);
             if (newFile == null) { call.reject("Cannot create file"); return; }
 
             OutputStream os = getContext().getContentResolver().openOutputStream(newFile.getUri());
@@ -213,6 +455,87 @@ public class SafPlugin extends Plugin {
             call.resolve(ret);
         } catch (Exception e) {
             call.reject("writeFile failed: " + e.getMessage());
+        }
+    }
+
+    // ── Save a generated file directly into the system Downloads folder ──
+    @PluginMethod
+    public void saveToDownloads(PluginCall call) {
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P && getPermissionState("storage") != PermissionState.GRANTED) {
+            requestPermissionForAlias("storage", call, "storagePermissionCallback");
+            return;
+        }
+        saveToDownloadsAfterPermission(call);
+    }
+
+    @PermissionCallback
+    public void storagePermissionCallback(PluginCall call) {
+        if (getPermissionState("storage") == PermissionState.GRANTED) {
+            saveToDownloadsAfterPermission(call);
+        } else {
+            call.reject("Storage permission is required to save into Downloads");
+        }
+    }
+
+    private void saveToDownloadsAfterPermission(PluginCall call) {
+        String fileName = call.getString("fileName");
+        String mimeType = call.getString("mimeType", "application/octet-stream");
+        String base64Data = call.getString("data");
+        if (fileName == null || base64Data == null) {
+            call.reject("fileName and data required");
+            return;
+        }
+        if (fileName.contains("/") || fileName.contains("\\") || fileName.contains("..")) {
+            call.reject("Invalid file name");
+            return;
+        }
+
+        try {
+            byte[] data = Base64.decode(base64Data, Base64.NO_WRAP);
+            JSObject ret = new JSObject();
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+                values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
+                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+
+                Uri uri = getContext().getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) {
+                    call.reject("Cannot create file in Downloads");
+                    return;
+                }
+                try {
+                    OutputStream os = getContext().getContentResolver().openOutputStream(uri, "w");
+                    if (os == null) throw new Exception("Cannot open output stream");
+                    os.write(data);
+                    os.close();
+                    values.clear();
+                    values.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    getContext().getContentResolver().update(uri, values, null, null);
+                    ret.put("uri", uri.toString());
+                } catch (Exception e) {
+                    getContext().getContentResolver().delete(uri, null, null);
+                    throw e;
+                }
+            } else {
+                File downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (!downloads.exists() && !downloads.mkdirs()) {
+                    call.reject("Cannot open Downloads folder");
+                    return;
+                }
+                File outputFile = new File(downloads, fileName);
+                FileOutputStream fos = new FileOutputStream(outputFile);
+                fos.write(data);
+                fos.close();
+                ret.put("path", outputFile.getAbsolutePath());
+            }
+
+            ret.put("name", fileName);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("saveToDownloads failed: " + e.getMessage());
         }
     }
 
